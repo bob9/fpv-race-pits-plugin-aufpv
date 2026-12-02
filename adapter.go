@@ -68,6 +68,10 @@ func (a *app) handle() {
 	})
 	p.Handle("action.check-changes", func(ctx context.Context, params json.RawMessage) (any, error) {
 		ev, err := a.eventArg(ctx, params)
+		if ev == core.NilID && rpc.ErrorCode(err) == rpc.CodeInvalidParams && !hasEventID(params) {
+			// A read-only look with nothing to look at (no event open, none named): say so rather than fail.
+			return map[string]any{"checked": false, "message": "No event is open, so there is nothing to check. Open one, or give eventId."}, nil
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -357,6 +361,14 @@ func target(t protocol.SyncTarget) (int, *core.ID, error) {
 }
 
 // eventArg reads {eventId}, defaulting to the open event.
+// hasEventID reports params naming an event.
+func hasEventID(params json.RawMessage) bool {
+	var x struct {
+		EventID string `json:"eventId"`
+	}
+	return json.Unmarshal(params, &x) == nil && x.EventID != ""
+}
+
 func (a *app) eventArg(ctx context.Context, params json.RawMessage) (core.ID, error) {
 	var x struct {
 		EventID string `json:"eventId"`

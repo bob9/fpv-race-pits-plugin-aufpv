@@ -1,0 +1,19 @@
+# Checks this plugin the way the fpv-race-pits plugin registry does: plugin.json, the files, its tests, a build and a
+# run in a stand-in app. The registry runs the same check on every release before clubs see it.
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      # The registry's check at the commit that knows protocol 1.2's sign-in sites, history sources and slots
+      # (bob9/fpv-race-pits-plugins#2); back to @main once that is merged.
+      - uses: bob9/fpv-race-pits-plugins@4b387e69c7c47e6204e6238567cf3d665a8d5d7c
+        with: { path: . }

@@ -1963,24 +1963,6 @@
     "settings",
     "results:write"
   ],
-  "adopt": {
-    "collections": {
-      "platforms": "platforms",
-      "aufpv-sync-queue": "aufpv-sync-queue",
-      "platform-lap-corrections": "platform-lap-corrections",
-      "event-platform-links": "event-platform-links",
-      "aufpv-event-clubs": "aufpv-event-clubs",
-      "aufpv-members": "aufpv-members",
-      "aufpv-member-cursors": "aufpv-member-cursors",
-      "paste-round-imports": "paste-round-imports",
-      "aufpv-meeting-sync": "aufpv-meeting-sync",
-      "aufpv-pilot-ids": "aufpv-pilot-ids",
-      "aufpv-bracket-sync": "aufpv-bracket-sync"
-    },
-    "settings": {
-      "elrs.aufpv": "settings/elrs.aufpv"
-    }
-  },
   "ui": {
     "static": "ui"
   }
