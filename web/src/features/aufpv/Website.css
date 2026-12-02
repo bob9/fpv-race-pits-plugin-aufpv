@@ -1,0 +1,901 @@
+/* Settings → Website & sharing. Tokens only (club theme). */
+.aufpv-page {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-bottom: var(--space-24);
+  min-width: 0;
+}
+.aufpv-h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+}
+.aufpv-muted {
+  margin: 0;
+  color: var(--muted);
+}
+.aufpv-small {
+  font-size: var(--text-xs);
+}
+.aufpv-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.aufpv-error {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: var(--text-sm);
+}
+.aufpv-text-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+.aufpv-text-button:focus-visible,
+.aufpv-inline-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.aufpv-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+button.aufpv-inline-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.aufpv-inline-badge {
+  margin-inline-start: var(--space-2);
+  font-family: var(--font-mono);
+}
+.aufpv-field-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+.aufpv-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--fill);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* Pilot pages on the field wifi */
+.aufpv-lan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+.aufpv-lan__qr {
+  flex: none;
+}
+.aufpv-lan__qr-off {
+  width: 148px;
+  height: 148px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  color: var(--subtle);
+  font-weight: var(--weight-semibold);
+}
+.aufpv-lan__text {
+  flex: 1 1 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.aufpv-lan__urls {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-md);
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+.aufpv-dot {
+  color: var(--subtle);
+}
+.aufpv-lan__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.aufpv-wifi {
+  inline-size: 12rem;
+  max-inline-size: 45vw;
+}
+
+/* Publish online */
+.aufpv-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.aufpv-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.aufpv-links {
+  overflow: hidden;
+}
+.aufpv-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-5, var(--space-4));
+  position: relative;
+}
+.aufpv-link + .aufpv-link::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: var(--space-4);
+  inset-inline-end: 0;
+  border-top: 1px solid var(--separator);
+}
+.aufpv-link__text {
+  flex: 1 1 16rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.aufpv-link__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+.aufpv-link__sub {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.aufpv-link__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.aufpv-status-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--subtle);
+}
+.aufpv-status-dot--linked {
+  background: var(--success);
+}
+.aufpv-status-dot--syncing {
+  background: var(--accent);
+  animation: aufpv-pulse 1.2s var(--ease-out) infinite;
+}
+.aufpv-status-dot--offline {
+  background: var(--warning);
+}
+.aufpv-status-dot--error {
+  background: var(--danger);
+}
+@keyframes aufpv-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aufpv-status-dot--syncing {
+    animation: none;
+  }
+}
+
+.aufpv-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5, var(--space-4));
+  min-width: 0;
+}
+.aufpv-toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-4);
+}
+.aufpv-queue,
+.aufpv-corr,
+.aufpv-warnings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.aufpv-queue {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--separator);
+}
+.aufpv-queue__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--separator);
+}
+.aufpv-queue__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.aufpv-queue__title {
+  font-weight: var(--weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aufpv-meeting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 32rem;
+}
+
+/* Lap corrections */
+.aufpv-corr {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.aufpv-corr__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.aufpv-corr__text {
+  flex: 1 1 14rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.aufpv-corr__title {
+  font-weight: var(--weight-semibold);
+}
+.aufpv-corr__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.aufpv-corr-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Paste round */
+.aufpv-paste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.aufpv-paste__drop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+.aufpv-paste__drop.is-over {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.aufpv-paste__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.aufpv-paste__name {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
+.aufpv-paste__actions,
+.aufpv-preview__actions,
+.aufpv-paste-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+.aufpv-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.aufpv-preview__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+.aufpv-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-size: var(--text-sm);
+}
+.aufpv-warnings li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.aufpv-heats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+}
+.aufpv-heat {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  min-width: 0;
+}
+.aufpv-heat__title {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+.aufpv-heat__pilots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.aufpv-heat__pilot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  font-size: var(--text-sm);
+}
+.aufpv-heat__pilot .ui-badge {
+  margin-inline-start: auto;
+}
+.aufpv-heat__name {
+  font-weight: var(--weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aufpv-lane {
+  flex: none;
+  width: 4px;
+  height: 18px;
+  border-radius: var(--radius-full);
+}
+.aufpv-heat__pilot.is-empty .aufpv-lane {
+  opacity: 0.35;
+}
+.aufpv-paste-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+}
+.aufpv-paste-done__icon {
+  color: var(--success-text);
+  font-size: 28px;
+}
+.aufpv-paste-done__title {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  color: var(--success-text);
+}
+
+/* Sign-in callback tab */
+.aufpv-callback {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) var(--gutter, var(--space-4));
+}
+.aufpv-callback__card {
+  width: min(100%, 28rem);
+}
+.aufpv-callback__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+}
+.aufpv-callback__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+}
+.aufpv-callback__ok {
+  color: var(--success);
+}
+.aufpv-callback__bad {
+  color: var(--danger);
+}
+.aufpv-callback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Print-only QR poster (see printPoster). Paper is white: ink colours are the
+   one place we pin to the page, not the club theme. */
+.aufpv-poster {
+  display: none;
+}
+@media print {
+  :root.aufpv-printing body * {
+    visibility: hidden;
+  }
+  :root.aufpv-printing .aufpv-poster,
+  :root.aufpv-printing .aufpv-poster * {
+    visibility: visible;
+  }
+  :root.aufpv-printing .aufpv-poster {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18pt;
+    padding: 24pt;
+    background: Canvas;
+    color: CanvasText;
+    text-align: center;
+  }
+  .aufpv-poster__club {
+    margin: 0;
+    font-size: 18pt;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .aufpv-poster__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 40pt;
+    letter-spacing: -0.02em;
+  }
+  .aufpv-poster__lead,
+  .aufpv-poster__wifi {
+    margin: 0;
+    font-size: 16pt;
+    line-height: 1.5;
+  }
+  .aufpv-poster__url {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 20pt;
+  }
+}
+
+/* Sync meeting from AUFPV */
+.aufpv-page--narrow {
+  max-width: 52rem;
+}
+.aufpv-sync {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.aufpv-sync button.aufpv-inline-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.aufpv-sync__pick {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-md);
+}
+.aufpv-sync__choose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 28rem;
+}
+.aufpv-sync__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.aufpv-sync__head p {
+  margin: 0;
+}
+.aufpv-sync__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.aufpv-sync__note {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-size: var(--text-sm);
+}
+.aufpv-sync__note.is-warning,
+.aufpv-sync__conflict {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+.aufpv-sync__conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+.aufpv-sync__conflict p {
+  margin: 0;
+  flex: 1 1 18rem;
+}
+.aufpv-sync__incoming,
+.aufpv-sync__pending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.aufpv-sync__incoming p,
+.aufpv-sync__pending p {
+  margin: 0;
+}
+.aufpv-sync__changes,
+.aufpv-sync__rounds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.aufpv-sync__changes li,
+.aufpv-sync__rounds li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  font-size: var(--text-sm);
+}
+.aufpv-sync__changes li.is-skipped {
+  opacity: 0.8;
+}
+.aufpv-sync__meta {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.aufpv-sync__pilots summary {
+  cursor: pointer;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+}
+.aufpv-sync__pilots ul {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-1) var(--space-3);
+}
+.aufpv-sync__pilots li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  min-width: 0;
+}
+.aufpv-sync__pilots li.is-scratched > span:first-child {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.aufpv-sync__footer {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.aufpv-ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+}
+.aufpv-ready > div:nth-child(2) {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.aufpv-ready__icon {
+  color: var(--success-text);
+  font-size: 28px;
+}
+.aufpv-ready__title {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-lg);
+  color: var(--success-text);
+}
+.aufpv-ready__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Race day from the club website */
+.aufpv-rc-switches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.aufpv-rc-switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+.aufpv-rc-switch > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aufpv-rc-log {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.aufpv-rc-log li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+/* The AUFPV event picker. */
+.aufpv-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.aufpv-picker__filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+@media (max-width: 640px) {
+  .aufpv-picker__filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .aufpv-picker__filters > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+.aufpv-picker__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 26rem;
+  overflow-y: auto;
+}
+.aufpv-picker__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.aufpv-picker__item:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+}
+.aufpv-picker__item.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.aufpv-picker__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+.aufpv-picker__meta {
+  color: var(--subtle);
+  font-size: var(--text-sm);
+}
+.aufpv-picker__none {
+  margin: 0;
+}
+.aufpv-sync__rounds .aufpv-sync__heats {
+  flex-basis: 100%;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.aufpv-sync__rounds .aufpv-sync__heats li {
+  padding: 0;
+  background: none;
+  gap: var(--space-1) var(--space-2);
+}
+.aufpv-sync__heat-name {
+  font-weight: var(--weight-semibold);
+  min-width: 4.5rem;
+}
+.aufpv-seat {
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.aufpv-pilots {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.aufpv-pilots th {
+  padding: var(--space-1) var(--space-2);
+  color: var(--subtle);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.aufpv-pilots td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+}
+.aufpv-pilots tr.is-scratched td:first-child {
+  text-decoration: line-through;
+  color: var(--subtle);
+}
+.aufpv-picker__synced {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success);
+}
+
+/* Connect with a pasted AUFPV key (one field; the address under Advanced). */
+.aufpv-keyrow .aufpv-link__text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.aufpv-keyrow button.aufpv-inline-link {
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Your AUFPV clubs (ClubConnections.tsx) */
+.aufpv-clubs__list {
+  margin: 0 calc(-1 * var(--space-5, var(--space-4)));
+  padding: 0;
+  list-style: none;
+}
+.aufpv-clubs__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-3);
+}
+.aufpv-clubs__hint {
+  font-size: var(--text-sm);
+}
+.aufpv-clubs__note {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+.aufpv-clubs__note .ui-icon,
+.aufpv-clubs__note svg {
+  flex: none;
+  align-self: center;
+}
+
+/* Club connections: connect (or add) a club with the key made on its AUFPV site. */
+.aufpv-clubs__key {
+  margin-top: var(--space-3);
+}
+.aufpv-clubs__key > summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.aufpv-clubs__key[open] > summary {
+  margin-bottom: var(--space-2);
+}

@@ -1,0 +1,54 @@
+.ui-trails {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0.55;
+  overflow: visible;
+}
+.ui-trails--hero {
+  top: 0;
+  height: 100%;
+}
+.ui-trails--card {
+  right: -40px;
+  left: auto;
+  top: -20px;
+  width: 100%;
+  height: 160px;
+  opacity: 0.25;
+}
+.ui-trails--corner {
+  right: 0;
+  left: auto;
+  top: 0;
+  width: min(420px, 60%);
+  height: 200px;
+  opacity: 0.45;
+}
+.ui-trails.is-animated path {
+  stroke-dasharray: 900;
+  animation: ui-trails-sweep 3.5s var(--ease-out) both;
+}
+.ui-trails.is-animated .ui-trails__cool {
+  animation-duration: 4.2s;
+}
+@keyframes ui-trails-sweep {
+  from { stroke-dashoffset: 900; }
+  to { stroke-dashoffset: 0; }
+}
+.ui-gate {
+  display: block;
+  overflow: visible;
+}
+.ui-gate__trail {
+  stroke-dasharray: 200;
+  animation: ui-trails-sweep 2.4s var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-trails.is-animated path,
+  .ui-gate__trail {
+    animation: none !important;
+    stroke-dasharray: none;
+  }
+}

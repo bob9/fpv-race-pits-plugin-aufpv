@@ -1,0 +1,87 @@
+.ui-dialog-root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+.ui-dialog {
+  position: relative;
+  width: min(100%, var(--_w));
+  max-height: calc(100dvh - 2 * var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(180deg, var(--glass-strong), transparent 40%), var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  outline: none;
+  transition:
+    transform var(--dur-slow) var(--ease-spring),
+    opacity var(--dur) var(--ease-out);
+}
+.ui-dialog--sm { --_w: 400px; }
+.ui-dialog--md { --_w: 560px; }
+.ui-dialog--lg { --_w: 800px; }
+.ui-dialog[data-state='closed'] {
+  opacity: 0;
+  transform: scale(0.94) translateY(8px);
+}
+.ui-dialog[data-state='open'] {
+  opacity: 1;
+  transform: none;
+}
+
+.ui-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.ui-dialog__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  padding-top: 2px;
+}
+.ui-dialog__close {
+  margin-block: -4px 0;
+  margin-inline: 0 -8px;
+}
+.ui-dialog__description {
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
+.ui-dialog__body {
+  margin-top: var(--space-5);
+}
+.ui-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.ui-dialog--sm .ui-dialog__actions > * {
+  flex: 1 1 0;
+}
+
+@media (max-width: 480px) {
+  .ui-dialog__actions {
+    flex-direction: column-reverse;
+  }
+  .ui-dialog__actions > * {
+    width: 100%;
+  }
+}
+
+/* Plugin pages: a dialog inside an inline panel opens in place (no room for a modal in an auto-height frame). */
+.ui-dialog.ui-dialog--inline {
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  margin-block: var(--space-3);
+  box-shadow: var(--shadow-2);
+  border: 1px solid var(--glass-border);
+}

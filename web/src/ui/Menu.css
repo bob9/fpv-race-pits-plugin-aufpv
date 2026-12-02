@@ -1,0 +1,121 @@
+.ui-menu {
+  padding: 6px;
+  min-width: 220px;
+}
+.ui-menu__list {
+  display: flex;
+  flex-direction: column;
+}
+.ui-menu__item {
+  /* Never squeezed by the scrolling list: a two-line item keeps its full height (flex-shrink would collapse
+     it to min-height and its subtitle would run into the next item). */
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding-block: 6px;
+  padding-inline: 4px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--text-base);
+  cursor: default;
+  user-select: none;
+  outline: none;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+@media (pointer: coarse) {
+  .ui-menu__item {
+    min-height: var(--touch-min);
+  }
+}
+.ui-menu__item:focus-visible,
+.ui-menu__item:focus {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+  outline: none;
+}
+.ui-menu__item:focus .ui-menu__description,
+.ui-menu__item:focus .ui-menu__shortcut,
+.ui-menu__item:focus .ui-menu__icon {
+  color: inherit;
+  opacity: 0.85;
+}
+.ui-menu__item[aria-disabled='true'] {
+  opacity: 0.4;
+}
+.ui-menu__item--destructive {
+  color: var(--danger-text);
+}
+.ui-menu__item--destructive:focus {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+.ui-menu__check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  flex: none;
+  font-size: 15px;
+}
+.ui-menu__icon {
+  flex: none;
+  color: var(--muted);
+}
+.ui-menu__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.ui-menu__itemlabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-menu__item--described {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.ui-menu__description {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  margin-top: 1px;
+  /* Wraps onto a second line (the full text is in its title beyond that). */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.ui-menu__shortcut {
+  margin-inline-start: var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-family: var(--font-sans);
+  letter-spacing: 0.04em;
+}
+.ui-menu__separator {
+  flex: none;
+  height: 1px;
+  margin: 5px 10px;
+  background: var(--separator);
+}
+.ui-menu__label {
+  flex: none;
+  padding-block: 8px 4px;
+  padding-inline: 26px 10px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.ui-menu__list { max-height: min(60vh, 460px); overflow-y: auto; }
+.ui-menu__label:first-child { padding-top: 4px; }
+.ui-menu__separator + .ui-menu__label { padding-top: 4px; }

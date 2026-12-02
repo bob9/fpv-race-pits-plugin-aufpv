@@ -1,0 +1,1987 @@
+{
+  "manifestVersion": 1,
+  "id": "au.org.aufpv.platform",
+  "name": "AUFPV platform",
+  "version": "1.0.0",
+  "author": "fpv-race-pits",
+  "description": "Sign in with AUFPV, sync a meeting set up on AUFPV (pilots, classes, rounds and heats) into an event and keep it in step, publish results and laps to your club page, take lap corrections, and use every AUFPV OBS overlay as a stream scene.",
+  "homepage": "https://aufpv.org.au",
+  "license": "MIT",
+  "protocol": "1.2",
+  "capabilities": [
+    "events",
+    "platform",
+    "event-sync",
+    "scene-source",
+    "ui"
+  ],
+  "permissions": [
+    "network",
+    "store.read",
+    "sync.write",
+    "notifications"
+  ],
+  "subscribe": [
+    "race.*",
+    "heat.*",
+    "standings.*",
+    "bracket.*",
+    "event.*",
+    "registration.*",
+    "pilot.*",
+    "round",
+    "round.*",
+    "rounds.*",
+    "results",
+    "results.*",
+    "result.*",
+    "account.status",
+    "site-control.changed"
+  ],
+  "settings": {
+    "type": "object",
+    "x-order": [
+      "overlaySite",
+      "pinMeeting",
+      "notifyChanges"
+    ],
+    "properties": {
+      "overlaySite": {
+        "type": "string",
+        "format": "uri",
+        "title": "Overlay address",
+        "description": "Where the OBS overlays are served (your club site). Empty = the site you signed in to."
+      },
+      "pinMeeting": {
+        "type": "boolean",
+        "title": "Pin overlays to the synced meeting",
+        "description": "Off: the overlays follow the club's current meeting.",
+        "default": true
+      },
+      "notifyChanges": {
+        "type": "boolean",
+        "title": "Tell me when AUFPV changes a synced meeting",
+        "default": true
+      }
+    }
+  },
+  "actions": [
+    {
+      "name": "status",
+      "title": "Connection status",
+      "description": "Whether this computer is signed in to AUFPV and what's waiting to send."
+    },
+    {
+      "name": "check-changes",
+      "title": "Check for changes",
+      "description": "Ask AUFPV now whether a synced meeting changed.",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "title": "Event (default: the open event)"
+          }
+        }
+      }
+    },
+    {
+      "name": "publish-now",
+      "title": "Publish now",
+      "description": "Send the event's results and laps to AUFPV now.",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "title": "Event (default: the open event)"
+          }
+        }
+      }
+    },
+    {
+      "name": "http",
+      "title": "AUFPV routes",
+      "description": "The plugin pages' calls to AUFPV's routes.",
+      "hidden": true
+    },
+    {
+      "name": "club-event-created",
+      "title": "Link a new event to its club event",
+      "hidden": true
+    },
+    {
+      "name": "bracket-status",
+      "title": "A bracket on AUFPV",
+      "hidden": true
+    },
+    {
+      "name": "pilot-badge",
+      "title": "Linked to AUFPV",
+      "hidden": true
+    },
+    {
+      "name": "elrs-sync",
+      "title": "Sync pilots from AUFPV",
+      "hidden": true
+    },
+    {
+      "name": "sync-status",
+      "title": "How sending to AUFPV is going",
+      "hidden": true
+    },
+    {
+      "name": "create-at",
+      "title": "Make a new event on AUFPV too",
+      "hidden": true
+    },
+    {
+      "name": "create-at-note",
+      "title": "New event for an AUFPV club",
+      "hidden": true
+    },
+    {
+      "name": "club-site",
+      "title": "AUFPV on Your clubs",
+      "hidden": true
+    }
+  ],
+  "networkHosts": [
+    "aufpv.org.au",
+    "*.aufpv.org.au"
+  ],
+  "contributes": {
+    "sceneSources": [
+      {
+        "id": "scorebug",
+        "name": "Scorebug",
+        "description": "Club logo, event title and clock with the heat strip sliding in. Sits on every scene.",
+        "url": "{aufpvSite}/overlay/scorebug?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "race",
+          "up-next",
+          "results",
+          "leaderboard",
+          "qualifying",
+          "bracket"
+        ],
+        "tags": [
+          "always-on"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "clock",
+            "description": "0 hides the clock."
+          },
+          {
+            "name": "title",
+            "description": "Title text."
+          }
+        ]
+      },
+      {
+        "id": "corner",
+        "name": "Corner bug",
+        "description": "Logo, clock and the round and race in a corner.",
+        "url": "{aufpvSite}/overlay/corner?event={aufpvEventId}",
+        "width": 600,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "corner"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "topbar",
+        "name": "Top bar",
+        "description": "Event, heat, status and the live race timer across the top.",
+        "url": "{aufpvSite}/overlay/topbar?event={aufpvEventId}",
+        "width": 1920,
+        "height": 120,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "bar"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "race-current",
+        "name": "Live race",
+        "description": "Every pilot in the running heat with their laps. On a 1920×1080 canvas.",
+        "url": "{aufpvSite}/overlay/race/current?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "live"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "lineup-next",
+        "name": "Up next (lineup)",
+        "description": "The next heat's pilots, channels and photos on a branded scene.",
+        "url": "{aufpvSite}/overlay/lineup/next?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "up-next",
+          "starting-soon"
+        ],
+        "tags": [
+          "full-screen"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "bg",
+            "description": "Background.",
+            "values": [
+              "transparent",
+              "scrim",
+              "RRGGBB"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lineup-current",
+        "name": "On deck, then live laps",
+        "description": "The heat on deck; once it starts, its live lap board.",
+        "url": "{aufpvSite}/overlay/lineup/current?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "lineup",
+          "race"
+        ],
+        "tags": [
+          "full-screen"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "bg",
+            "description": "Background.",
+            "values": [
+              "transparent",
+              "scrim",
+              "RRGGBB"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lineup-last",
+        "name": "Last heat results",
+        "description": "The heat that just finished, as a results board.",
+        "url": "{aufpvSite}/overlay/lineup/last?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "results"
+        ],
+        "tags": [
+          "full-screen"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "bg",
+            "description": "Background.",
+            "values": [
+              "transparent",
+              "scrim",
+              "RRGGBB"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "upnow",
+        "name": "Up now (pilot clips)",
+        "description": "Green-screen pilot clips with callsign, channel and PBs for the heat on deck.",
+        "url": "{aufpvSite}/overlay/upnow?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "lineup"
+        ],
+        "tags": [
+          "video"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "bg",
+            "description": "Background.",
+            "values": [
+              "transparent",
+              "scrim",
+              "RRGGBB"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "upnow-next",
+        "name": "Up next (pilot clips)",
+        "description": "Pilot clips for the next heat.",
+        "url": "{aufpvSite}/overlay/upnow/next?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "up-next"
+        ],
+        "tags": [
+          "video"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "bg",
+            "description": "Background.",
+            "values": [
+              "transparent",
+              "scrim",
+              "RRGGBB"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "banner",
+        "name": "Lower third: on deck",
+        "description": "Pilot cut-outs on a branded bar for the heat on deck.",
+        "url": "{aufpvSite}/overlay/banner?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "lineup"
+        ],
+        "tags": [
+          "lower-third"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "banner-next",
+        "name": "Lower third: up next",
+        "description": "Pilot cut-outs for the next heat.",
+        "url": "{aufpvSite}/overlay/banner/next?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "up-next"
+        ],
+        "tags": [
+          "lower-third"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "strip-current",
+        "name": "Strip: racing now",
+        "description": "A small strip of the pilots racing now.",
+        "url": "{aufpvSite}/overlay/strip/current?event={aufpvEventId}",
+        "width": 1200,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "strip"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "strip-next",
+        "name": "Strip: up next",
+        "description": "A small strip of the next heat's pilots.",
+        "url": "{aufpvSite}/overlay/strip/next?event={aufpvEventId}",
+        "width": 1200,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "up-next"
+        ],
+        "tags": [
+          "strip"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "leaderboard",
+        "name": "Leaderboard",
+        "description": "Meeting standings with movement arrows; pages rotate.",
+        "url": "{aufpvSite}/overlay/leaderboard?event={aufpvEventId}",
+        "width": 600,
+        "height": 900,
+        "transparent": true,
+        "slots": [
+          "leaderboard"
+        ],
+        "tags": [
+          "side"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "class",
+            "description": "Only one class (its id or name)."
+          }
+        ]
+      },
+      {
+        "id": "laps",
+        "name": "Lap rail",
+        "description": "A slim scrolling standings rail (best lap or consecutive laps).",
+        "url": "{aufpvSite}/overlay/laps?event={aufpvEventId}",
+        "width": 420,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "race",
+          "qualifying"
+        ],
+        "tags": [
+          "side"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "class",
+            "description": "Only one class (its id or name)."
+          },
+          {
+            "name": "mode",
+            "values": [
+              "lap",
+              "consec"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "qualboard",
+        "name": "Qualifying board",
+        "description": "The broadcast qualifying board with clips, cut lines and the bubble.",
+        "url": "{aufpvSite}/overlay/qualboard?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "qualifying",
+          "leaderboard"
+        ],
+        "tags": [
+          "qualifying"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "class",
+            "description": "Only one class (its id or name)."
+          }
+        ]
+      },
+      {
+        "id": "qualboard-table",
+        "name": "Qualifying table",
+        "description": "The whole field's qualifying, as a table.",
+        "url": "{aufpvSite}/overlay/qualboard/table?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "qualifying",
+          "leaderboard",
+          "break"
+        ],
+        "tags": [
+          "qualifying"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "class",
+            "description": "Only one class (its id or name)."
+          }
+        ]
+      },
+      {
+        "id": "qualboard-heat",
+        "name": "Heat result (qualifying)",
+        "description": "The heat that just finished, with the places it moved pilots.",
+        "url": "{aufpvSite}/overlay/qualboard/heat?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "results"
+        ],
+        "tags": [
+          "qualifying"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "spotlight",
+        "name": "Pilot spotlight",
+        "description": "The commentators' pilot card, or a head-to-head of two.",
+        "url": "{aufpvSite}/overlay/spotlight?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "lineup"
+        ],
+        "tags": [
+          "commentary"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          },
+          {
+            "name": "p",
+            "description": "Pilot id or callsign (twice for a head-to-head)."
+          }
+        ]
+      },
+      {
+        "id": "standings",
+        "name": "Final standings",
+        "description": "Bracket standings with the champion.",
+        "url": "{aufpvSite}/overlay/standings",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "bracket",
+          "results",
+          "ending"
+        ],
+        "tags": [
+          "finals",
+          "full-screen"
+        ],
+        "params": [
+          {
+            "name": "bracket",
+            "description": "Bracket id (default: the active one)."
+          },
+          {
+            "name": "bg",
+            "description": "Background.",
+            "values": [
+              "transparent",
+              "scrim",
+              "RRGGBB"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "podium",
+        "name": "Podium",
+        "description": "The top four on the podium.",
+        "url": "{aufpvSite}/overlay/podium",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "podium",
+          "ending"
+        ],
+        "tags": [
+          "finals",
+          "full-screen"
+        ],
+        "params": [
+          {
+            "name": "bracket",
+            "description": "Bracket id (default: the active one)."
+          }
+        ]
+      },
+      {
+        "id": "results",
+        "name": "Results screen",
+        "description": "A custom results screen; the address carries its content (build it on AUFPV).",
+        "url": "{aufpvSite}/overlay/results?event={aufpvEventId}",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "results",
+          "ending"
+        ],
+        "tags": [
+          "full-screen"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "track3d",
+        "name": "3D track",
+        "description": "The live 3D track; replays between heats.",
+        "url": "{aufpvSite}/overlay/track3d",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "race",
+          "break"
+        ],
+        "tags": [
+          "3d",
+          "full-screen"
+        ],
+        "params": [
+          {
+            "name": "bg",
+            "description": "Background.",
+            "values": [
+              "transparent",
+              "scrim",
+              "RRGGBB"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "track3d-compare",
+        "name": "3D head-to-head",
+        "description": "The two fastest laps flown against each other in 3D.",
+        "url": "{aufpvSite}/overlay/track3d/compare",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "break"
+        ],
+        "tags": [
+          "3d",
+          "full-screen"
+        ]
+      },
+      {
+        "id": "bracket",
+        "name": "Bracket",
+        "description": "The live bracket diagram.",
+        "url": "{aufpvSite}/race-brackets/current/overlay",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "bracket"
+        ],
+        "tags": [
+          "finals"
+        ]
+      },
+      {
+        "id": "bracket-cinema",
+        "name": "Bracket camera",
+        "description": "The bracket with a moving camera.",
+        "url": "{aufpvSite}/race-brackets/current/cinema",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "bracket",
+          "break",
+          "starting-soon"
+        ],
+        "tags": [
+          "finals",
+          "full-screen"
+        ]
+      },
+      {
+        "id": "bracket-scene",
+        "name": "Bracket (clean)",
+        "description": "A clean bracket scene.",
+        "url": "{aufpvSite}/race-brackets/current/scene",
+        "width": 1920,
+        "height": 1080,
+        "slots": [
+          "bracket",
+          "starting-soon"
+        ],
+        "tags": [
+          "finals",
+          "full-screen"
+        ]
+      },
+      {
+        "id": "mains",
+        "name": "Mains scoreboard",
+        "description": "The points-mains scoreboard.",
+        "url": "{aufpvSite}/race-brackets/current/mains-overlay",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "bracket"
+        ],
+        "tags": [
+          "finals"
+        ],
+        "params": [
+          {
+            "name": "main",
+            "values": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "division",
+        "name": "Division scoreboard",
+        "description": "One division's scoreboard.",
+        "url": "{aufpvSite}/race-brackets/current/division-overlay?div=1",
+        "width": 1920,
+        "height": 1080,
+        "transparent": true,
+        "slots": [
+          "bracket"
+        ],
+        "tags": [
+          "finals"
+        ],
+        "params": [
+          {
+            "name": "div",
+            "description": "Division name or number."
+          }
+        ]
+      },
+      {
+        "id": "node-1",
+        "name": "Pilot cam 1",
+        "description": "Seat 1's position, channel, callsign and laps — one per pilot camera.",
+        "url": "{aufpvSite}/overlay/node/1?event={aufpvEventId}",
+        "width": 640,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "pilot-cam"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "node-2",
+        "name": "Pilot cam 2",
+        "description": "Seat 2's position, channel, callsign and laps — one per pilot camera.",
+        "url": "{aufpvSite}/overlay/node/2?event={aufpvEventId}",
+        "width": 640,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "pilot-cam"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "node-3",
+        "name": "Pilot cam 3",
+        "description": "Seat 3's position, channel, callsign and laps — one per pilot camera.",
+        "url": "{aufpvSite}/overlay/node/3?event={aufpvEventId}",
+        "width": 640,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "pilot-cam"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "node-4",
+        "name": "Pilot cam 4",
+        "description": "Seat 4's position, channel, callsign and laps — one per pilot camera.",
+        "url": "{aufpvSite}/overlay/node/4?event={aufpvEventId}",
+        "width": 640,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "pilot-cam"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "node-5",
+        "name": "Pilot cam 5",
+        "description": "Seat 5's position, channel, callsign and laps — one per pilot camera.",
+        "url": "{aufpvSite}/overlay/node/5?event={aufpvEventId}",
+        "width": 640,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "pilot-cam"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "node-6",
+        "name": "Pilot cam 6",
+        "description": "Seat 6's position, channel, callsign and laps — one per pilot camera.",
+        "url": "{aufpvSite}/overlay/node/6?event={aufpvEventId}",
+        "width": 640,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "pilot-cam"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "node-7",
+        "name": "Pilot cam 7",
+        "description": "Seat 7's position, channel, callsign and laps — one per pilot camera.",
+        "url": "{aufpvSite}/overlay/node/7?event={aufpvEventId}",
+        "width": 640,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "pilot-cam"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      },
+      {
+        "id": "node-8",
+        "name": "Pilot cam 8",
+        "description": "Seat 8's position, channel, callsign and laps — one per pilot camera.",
+        "url": "{aufpvSite}/overlay/node/8?event={aufpvEventId}",
+        "width": 640,
+        "height": 200,
+        "transparent": true,
+        "slots": [
+          "race"
+        ],
+        "tags": [
+          "pilot-cam"
+        ],
+        "params": [
+          {
+            "name": "event",
+            "description": "The AUFPV meeting (filled in from the synced event; left out = the club's current meeting)."
+          }
+        ]
+      }
+    ],
+    "sceneProfiles": [
+      {
+        "id": "aufpv-practice",
+        "name": "AUFPV practice",
+        "description": "Light graphics for open practice: who's up, the lap rail and the last heat.",
+        "appliesTo": {
+          "raceTypes": [
+            "practice"
+          ]
+        },
+        "slots": {
+          "break": "track3d",
+          "leaderboard": "leaderboard",
+          "lineup": "banner",
+          "race": "laps",
+          "results": "lineup-last",
+          "starting-soon": "lineup-next",
+          "up-next": "banner-next"
+        }
+      },
+      {
+        "id": "aufpv-qualifying",
+        "name": "AUFPV qualifying",
+        "description": "Qualifying and time trials: the qualifying board, heat results with places moved, and the cut line.",
+        "appliesTo": {
+          "raceTypes": [
+            "qualifying",
+            "time-trials"
+          ]
+        },
+        "slots": {
+          "break": "qualboard-table",
+          "ending": "qualboard-table",
+          "leaderboard": "qualboard",
+          "lineup": "lineup-current",
+          "qualifying": "qualboard",
+          "race": "race-current",
+          "results": "qualboard-heat",
+          "starting-soon": "lineup-next",
+          "up-next": "upnow-next"
+        }
+      },
+      {
+        "id": "aufpv-finals",
+        "name": "AUFPV finals",
+        "description": "Mains and brackets: the bracket between heats, standings, then the podium.",
+        "appliesTo": {
+          "raceTypes": [
+            "finals"
+          ]
+        },
+        "slots": {
+          "bracket": "bracket",
+          "break": "bracket-cinema",
+          "ending": "standings",
+          "leaderboard": "standings",
+          "lineup": "lineup-current",
+          "podium": "podium",
+          "race": "race-current",
+          "results": "lineup-last",
+          "starting-soon": "bracket-scene",
+          "up-next": "lineup-next"
+        }
+      }
+    ],
+    "tools": [
+      {
+        "name": "status",
+        "description": "Is fpv-race-pits signed in to AUFPV, and is anything waiting to be published?",
+        "action": "status",
+        "readOnly": true
+      },
+      {
+        "name": "check_changes",
+        "description": "Ask AUFPV now whether the meeting synced with an event changed (default: the open event). Returns the sync state with any changes waiting for review.",
+        "action": "check-changes",
+        "readOnly": true
+      },
+      {
+        "name": "publish_now",
+        "description": "Publish an event's results and laps to the club's AUFPV page now (default: the open event).",
+        "action": "publish-now",
+        "scope": "sync"
+      }
+    ],
+    "syncProvider": {
+      "name": "AUFPV",
+      "description": "Meetings set up on AUFPV: entrants with their video systems and channels, classes, the round plan and pre-seeded heats.",
+      "remoteNoun": "meeting",
+      "pushesResults": true
+    },
+    "signInSites": [
+      {
+        "id": "aufpv",
+        "name": "AUFPV",
+        "order": 10
+      }
+    ],
+    "destinations": [
+      {
+        "id": "aufpv",
+        "name": "AUFPV",
+        "description": "Laps, results, brackets and video links go to your club's AUFPV page as you race."
+      }
+    ],
+    "historySources": [
+      {
+        "id": "aufpv",
+        "name": "AUFPV"
+      }
+    ],
+    "pronunciationSites": [
+      {
+        "id": "aufpv",
+        "name": "AUFPV"
+      }
+    ],
+    "pages": [
+      {
+        "id": "settings",
+        "title": "AUFPV",
+        "path": "settings.html",
+        "section": "settings",
+        "icon": "globe",
+        "description": "Sign in, publishing, your AUFPV clubs, meeting sync, race day from the club website, lap corrections and pasted rounds."
+      },
+      {
+        "id": "meeting-sync",
+        "title": "Sync meeting from AUFPV",
+        "path": "meeting-sync.html",
+        "section": "main",
+        "icon": "download",
+        "description": "Pick an AUFPV meeting, see what comes in, and sync it into an event.",
+        "titles": {
+          "ar": "مزامنة الاجتماع من AUFPV",
+          "bn": "AUFPV থেকে মিটিং সিঙ্ক করুন",
+          "cs": "Synchronizovat setkání z AUFPV",
+          "da": "Synkronisér møde fra AUFPV",
+          "de": "Meeting von AUFPV synchronisieren",
+          "el": "Συγχρονισμός συνάντησης από το AUFPV",
+          "es": "Sincronizar reunión desde AUFPV",
+          "fa": "همگام‌سازی جلسه از AUFPV",
+          "fi": "Synkronoi tapaaminen AUFPV:ltä",
+          "fil": "I-sync ang meeting mula sa AUFPV",
+          "fr": "Synchroniser la réunion depuis AUFPV",
+          "he": "סנכרון מפגש מ-AUFPV",
+          "hi": "AUFPV से मीटिंग सिंक करें",
+          "hu": "Találkozó szinkronja az AUFPV-ből",
+          "id": "Sinkronkan pertemuan dari AUFPV",
+          "it": "Sincronizza la riunione da AUFPV",
+          "ja": "AUFPVからミーティングを同期",
+          "ko": "AUFPV에서 미팅 동기화",
+          "mr": "AUFPV वरून मीटिंग सिंक करा",
+          "ms": "Segerakkan mesyuarat daripada AUFPV",
+          "nb": "Synkroniser møte fra AUFPV",
+          "nl": "Meeting synchroniseren vanaf AUFPV",
+          "pl": "Synchronizuj spotkanie z AUFPV",
+          "pt-BR": "Sincronizar reunião da AUFPV",
+          "pt-PT": "Sincronizar reunião da AUFPV",
+          "ro": "Sincronizează întâlnirea de la AUFPV",
+          "ru": "Синхронизировать встречу из AUFPV",
+          "sk": "Synchronizovať stretnutie z AUFPV",
+          "sv": "Synka möte från AUFPV",
+          "sw": "Sawazisha mkutano kutoka AUFPV",
+          "ta": "AUFPV-இலிருந்து சந்திப்பை ஒத்திசை",
+          "te": "AUFPV నుంచి మీటింగ్‌ను సింక్ చేయండి",
+          "th": "ซิงก์การประชุมจาก AUFPV",
+          "tr": "Buluşmayı AUFPV'den eşitle",
+          "uk": "Синхронізувати зустріч з AUFPV",
+          "ur": "AUFPV سے میٹنگ سنک کریں",
+          "vi": "Đồng bộ cuộc họp từ AUFPV",
+          "zh-Hans": "从 AUFPV 同步聚会",
+          "zh-Hant": "從 AUFPV 同步聚會"
+        }
+      },
+      {
+        "id": "website",
+        "title": "AUFPV publishing",
+        "path": "website.html",
+        "section": "settings",
+        "nav": false
+      },
+      {
+        "id": "club-events",
+        "title": "AUFPV clubs and their events",
+        "path": "club-events.html",
+        "section": "settings",
+        "nav": false
+      },
+      {
+        "id": "club-event-pilots",
+        "title": "From a club event",
+        "path": "club-event-pilots.html",
+        "section": "settings",
+        "nav": false
+      },
+      {
+        "id": "import-pack",
+        "title": "Import AUFPV pilot pack",
+        "path": "import-pack.html",
+        "section": "settings",
+        "nav": false,
+        "titles": {
+          "ar": "استيراد حزمة طيارين AUFPV",
+          "bn": "AUFPV পাইলট প্যাক ইমপোর্ট করুন",
+          "cs": "Importovat balíček pilotů AUFPV",
+          "da": "Importér AUFPV-pilotpakke",
+          "de": "AUFPV-Pilotenpaket importieren",
+          "el": "Εισαγωγή πακέτου πιλότων AUFPV",
+          "es": "Importar paquete de pilotos de AUFPV",
+          "fa": "وارد کردن بسته خلبان AUFPV",
+          "fi": "Tuo AUFPV-lentäjäpaketti",
+          "fil": "I-import ang AUFPV pilot pack",
+          "fr": "Importer un pack de pilotes AUFPV",
+          "he": "ייבוא חבילת טייסים של AUFPV",
+          "hi": "AUFPV पायलट पैक इम्पोर्ट करें",
+          "hu": "AUFPV pilótacsomag importálása",
+          "id": "Impor paket pilot AUFPV",
+          "it": "Importa pacchetto piloti AUFPV",
+          "ja": "AUFPVパイロットパックを取り込む",
+          "ko": "AUFPV 파일럿 팩 가져오기",
+          "mr": "AUFPV पायलट पॅक इम्पोर्ट करा",
+          "ms": "Import pek pilot AUFPV",
+          "nb": "Importer AUFPV-pilotpakke",
+          "nl": "AUFPV-pilotenpakket importeren",
+          "pl": "Importuj paczkę pilotów AUFPV",
+          "pt-BR": "Importar pacote de pilotos da AUFPV",
+          "pt-PT": "Importar pacote de pilotos da AUFPV",
+          "ro": "Importă pachet de piloți AUFPV",
+          "ru": "Импорт пакета пилотов AUFPV",
+          "sk": "Importovať balík pilotov AUFPV",
+          "sv": "Importera AUFPV-pilotpaket",
+          "sw": "Leta kifurushi cha marubani cha AUFPV",
+          "ta": "AUFPV பைலட் தொகுப்பை இறக்குமதி செய்",
+          "te": "AUFPV పైలట్ ప్యాక్‌ను ఇంపోర్ట్ చేయండి",
+          "th": "นำเข้าแพ็กนักบิน AUFPV",
+          "tr": "AUFPV pilot paketini içe aktar",
+          "uk": "Імпортувати пакет пілотів AUFPV",
+          "ur": "AUFPV پائلٹ پیک امپورٹ کریں",
+          "vi": "Nhập gói pilot AUFPV",
+          "zh-Hans": "导入 AUFPV 飞手包",
+          "zh-Hant": "匯入 AUFPV 飛手包"
+        }
+      },
+      {
+        "id": "send-to",
+        "title": "Send to AUFPV",
+        "path": "send-to.html",
+        "section": "settings",
+        "nav": false
+      }
+    ],
+    "slots": [
+      {
+        "slot": "settings.website.sections",
+        "kind": "panel",
+        "page": "website",
+        "replacesDefault": true,
+        "bare": true
+      },
+      {
+        "slot": "events.list.sites",
+        "kind": "panel",
+        "page": "club-events",
+        "bare": true,
+        "context": [
+          "localIds",
+          "syncs"
+        ]
+      },
+      {
+        "slot": "events.event.sendTo",
+        "kind": "panel",
+        "page": "send-to",
+        "when": "linked",
+        "context": [
+          "eventId",
+          "name",
+          "date"
+        ]
+      },
+      {
+        "slot": "events.new.pilotSources",
+        "kind": "source",
+        "label": "From a club event",
+        "icon": "download",
+        "page": "club-event-pilots",
+        "action": "club-event-created",
+        "when": "linked"
+      },
+      {
+        "slot": "checkin.importSources",
+        "kind": "button",
+        "label": "Import AUFPV pilot pack",
+        "icon": "import",
+        "page": "import-pack",
+        "context": [
+          "eventId",
+          "autoFetch"
+        ],
+        "labels": {
+          "ar": "استيراد حزمة طيارين AUFPV",
+          "bn": "AUFPV পাইলট প্যাক ইমপোর্ট করুন",
+          "cs": "Importovat balíček pilotů AUFPV",
+          "da": "Importér AUFPV-pilotpakke",
+          "de": "AUFPV-Pilotenpaket importieren",
+          "el": "Εισαγωγή πακέτου πιλότων AUFPV",
+          "es": "Importar paquete de pilotos de AUFPV",
+          "fa": "وارد کردن بسته خلبان AUFPV",
+          "fi": "Tuo AUFPV-lentäjäpaketti",
+          "fil": "I-import ang AUFPV pilot pack",
+          "fr": "Importer un pack de pilotes AUFPV",
+          "he": "ייבוא חבילת טייסים של AUFPV",
+          "hi": "AUFPV पायलट पैक इम्पोर्ट करें",
+          "hu": "AUFPV pilótacsomag importálása",
+          "id": "Impor paket pilot AUFPV",
+          "it": "Importa pacchetto piloti AUFPV",
+          "ja": "AUFPVパイロットパックを取り込む",
+          "ko": "AUFPV 파일럿 팩 가져오기",
+          "mr": "AUFPV पायलट पॅक इम्पोर्ट करा",
+          "ms": "Import pek pilot AUFPV",
+          "nb": "Importer AUFPV-pilotpakke",
+          "nl": "AUFPV-pilotenpakket importeren",
+          "pl": "Importuj paczkę pilotów AUFPV",
+          "pt-BR": "Importar pacote de pilotos da AUFPV",
+          "pt-PT": "Importar pacote de pilotos da AUFPV",
+          "ro": "Importă pachet de piloți AUFPV",
+          "ru": "Импорт пакета пилотов AUFPV",
+          "sk": "Importovať balík pilotov AUFPV",
+          "sv": "Importera AUFPV-pilotpaket",
+          "sw": "Leta kifurushi cha marubani cha AUFPV",
+          "ta": "AUFPV பைலட் தொகுப்பை இறக்குமதி செய்",
+          "te": "AUFPV పైలట్ ప్యాక్‌ను ఇంపోర్ట్ చేయండి",
+          "th": "นำเข้าแพ็กนักบิน AUFPV",
+          "tr": "AUFPV pilot paketini içe aktar",
+          "uk": "Імпортувати пакет пілотів AUFPV",
+          "ur": "AUFPV پائلٹ پیک امپورٹ کریں",
+          "vi": "Nhập gói pilot AUFPV",
+          "zh-Hans": "导入 AUFPV 飞手包",
+          "zh-Hant": "匯入 AUFPV 飛手包"
+        }
+      },
+      {
+        "slot": "events.list.empty",
+        "kind": "text",
+        "label": "Create your first race meeting — or sync one the club set up on AUFPV.",
+        "labels": {
+          "ar": "أنشئ أول اجتماع سباق — أو زامن واحدًا أعدّه النادي على AUFPV.",
+          "bn": "আপনার প্রথম রেস মিটিং তৈরি করুন — অথবা ক্লাব AUFPV-তে যেটি সেট করেছে সেটি সিঙ্ক করুন।",
+          "cs": "Vytvoř své první závodní setkání — nebo synchronizuj to, které klub nastavil na AUFPV.",
+          "da": "Opret dit første løbsmøde — eller synkronisér et, klubben har sat op på AUFPV.",
+          "de": "Erstelle dein erstes Renn-Meeting – oder synchronisiere eins, das der Club auf AUFPV eingerichtet hat.",
+          "el": "Δημιούργησε την πρώτη σου συνάντηση αγώνων — ή συγχρόνισε μία που έστησε το κλαμπ στο AUFPV.",
+          "es": "Crea tu primera reunión de carreras, o sincroniza una que el club haya creado en AUFPV.",
+          "fa": "اولین جلسه مسابقه‌تان را بسازید — یا یکی را که باشگاه در AUFPV تنظیم کرده همگام کنید.",
+          "fi": "Luo ensimmäinen kisatapaaminen — tai synkronoi sellainen, jonka kerho on luonut AUFPV:ssä.",
+          "fil": "Gawin ang una mong race meeting — o i-sync ang itinakda ng club sa AUFPV.",
+          "fr": "Crée ta première réunion de course — ou synchronise-en une que le club a configurée sur AUFPV.",
+          "he": "צרו את מפגש המירוצים הראשון שלכם — או סנכרנו אחד שהמועדון הגדיר ב-AUFPV.",
+          "hi": "अपनी पहली रेस मीटिंग बनाएँ — या AUFPV पर क्लब की बनाई कोई मीटिंग सिंक करें।",
+          "hu": "Hozd létre az első versenytalálkozódat — vagy szinkronizálj egyet, amit a klub az AUFPV-n állított be.",
+          "id": "Buat pertemuan balap pertamamu — atau sinkronkan yang disiapkan klub di AUFPV.",
+          "it": "Crea la tua prima riunione di gara, oppure sincronizzane una impostata dal club su AUFPV.",
+          "ja": "最初のレースミーティングを作成するか、クラブがAUFPVで設定したものを同期してください。",
+          "ko": "첫 레이스 미팅을 만들거나, AUFPV에서 클럽이 만든 것을 동기화하세요.",
+          "mr": "तुमची पहिली रेस मीटिंग तयार करा — किंवा क्लबने AUFPV वर तयार केलेली सिंक करा.",
+          "ms": "Cipta mesyuarat perlumbaan pertama anda — atau segerakkan yang telah disediakan kelab di AUFPV.",
+          "nb": "Opprett ditt første løpsmøte — eller synkroniser ett klubben har satt opp på AUFPV.",
+          "nl": "Maak je eerste racemeeting — of synchroniseer er een die de club op AUFPV heeft ingesteld.",
+          "pl": "Utwórz swoje pierwsze spotkanie wyścigowe — albo zsynchronizuj to, które klub ustawił w AUFPV.",
+          "pt-BR": "Crie sua primeira reunião de corrida — ou sincronize uma que o clube montou na AUFPV.",
+          "pt-PT": "Cria a tua primeira reunião de corridas — ou sincroniza uma que o clube preparou na AUFPV.",
+          "ro": "Creează prima întâlnire de curse — sau sincronizează una pe care clubul a configurat-o pe AUFPV.",
+          "ru": "Создайте первую гоночную встречу — или синхронизируйте ту, что клуб настроил в AUFPV.",
+          "sk": "Vytvor svoje prvé pretekové stretnutie — alebo synchronizuj to, čo klub nastavil v AUFPV.",
+          "sv": "Skapa ditt första racemöte — eller synka ett som klubben satt upp på AUFPV.",
+          "sw": "Unda mkutano wako wa kwanza wa mbio — au sawazisha ule ulioandaliwa na klabu kwenye AUFPV.",
+          "ta": "உங்கள் முதல் ரேஸ் சந்திப்பை உருவாக்குங்கள் — அல்லது AUFPV-இல் கிளப் அமைத்ததை ஒத்திசையுங்கள்.",
+          "te": "మీ మొదటి రేస్ మీటింగ్‌ను సృష్టించండి — లేదా క్లబ్ AUFPVలో సెటప్ చేసినదాన్ని సింక్ చేయండి.",
+          "th": "สร้างการประชุมแข่งครั้งแรกของคุณ — หรือซิงก์อันที่คลับตั้งไว้บน AUFPV",
+          "tr": "İlk yarış buluşmanı oluştur ya da kulübün AUFPV'de kurduğu bir tanesini eşitle.",
+          "uk": "Створіть свою першу гоночну зустріч — або синхронізуйте ту, що клуб налаштував в AUFPV.",
+          "ur": "اپنی پہلی ریس میٹنگ بنائیں — یا کلب کی AUFPV پر بنائی ہوئی سنک کریں۔",
+          "vi": "Tạo cuộc họp đua đầu tiên — hoặc đồng bộ cuộc họp câu lạc bộ đã lập trên AUFPV.",
+          "zh-Hans": "创建你的第一次比赛聚会——或同步俱乐部在 AUFPV 上设置的聚会。",
+          "zh-Hant": "建立你的第一場賽事聚會，或同步俱樂部在 AUFPV 上設定的聚會。"
+        }
+      },
+      {
+        "slot": "events.list.empty",
+        "kind": "button",
+        "label": "Sync from AUFPV",
+        "icon": "download",
+        "to": "/settings/website#meeting-sync",
+        "when": "linked && meetingSetups",
+        "labels": {
+          "ar": "المزامنة من AUFPV",
+          "bn": "AUFPV থেকে সিঙ্ক করুন",
+          "cs": "Synchronizovat z AUFPV",
+          "da": "Synkronisér fra AUFPV",
+          "de": "Von AUFPV synchronisieren",
+          "el": "Συγχρονισμός από το AUFPV",
+          "es": "Sincronizar desde AUFPV",
+          "fa": "همگام‌سازی از AUFPV",
+          "fi": "Synkronoi AUFPV:ltä",
+          "fil": "I-sync mula sa AUFPV",
+          "fr": "Synchroniser depuis AUFPV",
+          "he": "סנכרון מ-AUFPV",
+          "hi": "AUFPV से सिंक करें",
+          "hu": "Szinkron az AUFPV-ből",
+          "id": "Sinkronkan dari AUFPV",
+          "it": "Sincronizza da AUFPV",
+          "ja": "AUFPVから同期",
+          "ko": "AUFPV에서 동기화",
+          "mr": "AUFPV वरून सिंक करा",
+          "ms": "Segerak daripada AUFPV",
+          "nb": "Synkroniser fra AUFPV",
+          "nl": "Synchroniseren vanaf AUFPV",
+          "pl": "Synchronizuj z AUFPV",
+          "pt-BR": "Sincronizar da AUFPV",
+          "pt-PT": "Sincronizar da AUFPV",
+          "ro": "Sincronizează de la AUFPV",
+          "ru": "Синхронизировать из AUFPV",
+          "sk": "Synchronizovať z AUFPV",
+          "sv": "Synka från AUFPV",
+          "sw": "Sawazisha kutoka AUFPV",
+          "ta": "AUFPV-இலிருந்து ஒத்திசை",
+          "te": "AUFPV నుంచి సింక్ చేయండి",
+          "th": "ซิงก์จาก AUFPV",
+          "tr": "AUFPV'den eşitle",
+          "uk": "Синхронізувати з AUFPV",
+          "ur": "AUFPV سے سنک کریں",
+          "vi": "Đồng bộ từ AUFPV",
+          "zh-Hans": "从 AUFPV 同步",
+          "zh-Hant": "從 AUFPV 同步"
+        }
+      },
+      {
+        "slot": "rounds.empty",
+        "kind": "button",
+        "label": "Sync from AUFPV",
+        "icon": "download",
+        "to": "/settings/website#meeting-sync",
+        "when": "linked && meetingSetups",
+        "labels": {
+          "ar": "المزامنة من AUFPV",
+          "bn": "AUFPV থেকে সিঙ্ক করুন",
+          "cs": "Synchronizovat z AUFPV",
+          "da": "Synkronisér fra AUFPV",
+          "de": "Von AUFPV synchronisieren",
+          "el": "Συγχρονισμός από το AUFPV",
+          "es": "Sincronizar desde AUFPV",
+          "fa": "همگام‌سازی از AUFPV",
+          "fi": "Synkronoi AUFPV:ltä",
+          "fil": "I-sync mula sa AUFPV",
+          "fr": "Synchroniser depuis AUFPV",
+          "he": "סנכרון מ-AUFPV",
+          "hi": "AUFPV से सिंक करें",
+          "hu": "Szinkron az AUFPV-ből",
+          "id": "Sinkronkan dari AUFPV",
+          "it": "Sincronizza da AUFPV",
+          "ja": "AUFPVから同期",
+          "ko": "AUFPV에서 동기화",
+          "mr": "AUFPV वरून सिंक करा",
+          "ms": "Segerak daripada AUFPV",
+          "nb": "Synkroniser fra AUFPV",
+          "nl": "Synchroniseren vanaf AUFPV",
+          "pl": "Synchronizuj z AUFPV",
+          "pt-BR": "Sincronizar da AUFPV",
+          "pt-PT": "Sincronizar da AUFPV",
+          "ro": "Sincronizează de la AUFPV",
+          "ru": "Синхронизировать из AUFPV",
+          "sk": "Synchronizovať z AUFPV",
+          "sv": "Synka från AUFPV",
+          "sw": "Sawazisha kutoka AUFPV",
+          "ta": "AUFPV-இலிருந்து ஒத்திசை",
+          "te": "AUFPV నుంచి సింక్ చేయండి",
+          "th": "ซิงก์จาก AUFPV",
+          "tr": "AUFPV'den eşitle",
+          "uk": "Синхронізувати з AUFPV",
+          "ur": "AUFPV سے سنک کریں",
+          "vi": "Đồng bộ từ AUFPV",
+          "zh-Hans": "从 AUFPV 同步",
+          "zh-Hant": "從 AUFPV 同步"
+        }
+      },
+      {
+        "slot": "brackets.bracket.status",
+        "kind": "status",
+        "label": "AUFPV",
+        "action": "bracket-status",
+        "when": "linked",
+        "context": [
+          "bracketId",
+          "seeds",
+          "titles"
+        ]
+      },
+      {
+        "slot": "elrs.setup.actions",
+        "kind": "button",
+        "label": "Sync pilots from AUFPV",
+        "icon": "refresh",
+        "action": "elrs-sync",
+        "when": "elrsLinked",
+        "labels": {
+          "ar": "مزامنة الطيارين من AUFPV",
+          "bn": "AUFPV থেকে পাইলট সিঙ্ক করুন",
+          "cs": "Synchronizovat piloty z AUFPV",
+          "da": "Synkronisér piloter fra AUFPV",
+          "de": "Piloten von AUFPV synchronisieren",
+          "el": "Συγχρονισμός πιλότων από το AUFPV",
+          "es": "Sincronizar pilotos desde AUFPV",
+          "fa": "همگام‌سازی خلبان‌ها از AUFPV",
+          "fi": "Synkronoi lentäjät AUFPV:ltä",
+          "fil": "I-sync ang mga piloto mula sa AUFPV",
+          "fr": "Synchroniser les pilotes depuis AUFPV",
+          "he": "סנכרון טייסים מ-AUFPV",
+          "hi": "AUFPV से पायलट सिंक करें",
+          "hu": "Pilóták szinkronizálása az AUFPV-ből",
+          "id": "Sinkronkan pilot dari AUFPV",
+          "it": "Sincronizza i piloti da AUFPV",
+          "ja": "AUFPVからパイロットを同期",
+          "ko": "AUFPV에서 파일럿 동기화",
+          "mr": "AUFPV वरून पायलट सिंक करा",
+          "ms": "Segerakkan pilot daripada AUFPV",
+          "nb": "Synkroniser piloter fra AUFPV",
+          "nl": "Piloten synchroniseren vanaf AUFPV",
+          "pl": "Synchronizuj pilotów z AUFPV",
+          "pt-BR": "Sincronizar pilotos da AUFPV",
+          "pt-PT": "Sincronizar pilotos da AUFPV",
+          "ro": "Sincronizează piloții de la AUFPV",
+          "ru": "Синхронизировать пилотов из AUFPV",
+          "sk": "Synchronizovať pilotov z AUFPV",
+          "sv": "Synka piloter från AUFPV",
+          "sw": "Sawazisha marubani kutoka AUFPV",
+          "ta": "AUFPV-இலிருந்து பைலட்டுகளை ஒத்திசை",
+          "te": "AUFPV నుంచి పైలట్లను సింక్ చేయండి",
+          "th": "ซิงก์นักบินจาก AUFPV",
+          "tr": "Pilotları AUFPV'den eşitle",
+          "uk": "Синхронізувати пілотів з AUFPV",
+          "ur": "AUFPV سے پائلٹس سنک کریں",
+          "vi": "Đồng bộ pilot từ AUFPV",
+          "zh-Hans": "从 AUFPV 同步飞手",
+          "zh-Hant": "從 AUFPV 同步飛手"
+        }
+      },
+      {
+        "slot": "elrs.promo",
+        "kind": "text",
+        "label": "Each pilot’s ELRS bind phrase, or sync them from AUFPV."
+      },
+      {
+        "slot": "pilots.empty",
+        "kind": "text",
+        "label": "Add your first pilot, or import a pilot pack from check-in.",
+        "labels": {
+          "ar": "أضف أول طيار لك، أو استورِد حزمة طيارين من تسجيل الحضور.",
+          "bn": "আপনার প্রথম পাইলট যোগ করুন, অথবা চেক ইন থেকে একটি পাইলট প্যাক ইমপোর্ট করুন।",
+          "cs": "Přidej prvního pilota, nebo importuj balíček pilotů z check-inu.",
+          "da": "Tilføj din første pilot, eller importér en pilotpakke fra check-in.",
+          "de": "Füge deinen ersten Piloten hinzu oder importiere ein Pilotenpaket aus dem Check-in.",
+          "el": "Πρόσθεσε τον πρώτο σου πιλότο, ή εισήγαγε ένα πακέτο πιλότων από το check-in.",
+          "es": "Añade tu primer piloto, o importa un paquete de pilotos desde el registro.",
+          "fa": "اولین خلبانتان را اضافه کنید، یا بسته خلبان را از چک‌این وارد کنید.",
+          "fi": "Lisää ensimmäinen lentäjäsi tai tuo lentäjäpaketti check-inistä.",
+          "fil": "Idagdag ang una mong piloto, o mag-import ng pilot pack mula sa check-in.",
+          "fr": "Ajoute ton premier pilote, ou importe un pack de pilotes depuis le check-in.",
+          "he": "הוסיפו את הטייס הראשון שלכם, או ייבאו חבילת טייסים מהצ'ק־אין.",
+          "hi": "अपना पहला पायलट जोड़ें, या चेक-इन से पायलट पैक इम्पोर्ट करें।",
+          "hu": "Add hozzá az első pilótádat, vagy importálj pilótacsomagot a becsekkolásból.",
+          "id": "Tambahkan pilot pertamamu, atau impor paket pilot dari check-in.",
+          "it": "Aggiungi il tuo primo pilota, oppure importa un pacchetto piloti dal check-in.",
+          "ja": "最初のパイロットを追加するか、チェックインからパイロットパックを取り込んでください。",
+          "ko": "첫 파일럿을 추가하거나 체크인에서 파일럿 팩을 가져오세요.",
+          "mr": "तुमचा पहिला पायलट जोडा, किंवा चेक-इनमधून पायलट पॅक इम्पोर्ट करा.",
+          "ms": "Tambah pilot pertama anda, atau import pek pilot daripada daftar masuk.",
+          "nb": "Legg til din første pilot, eller importer en pilotpakke fra innsjekking.",
+          "nl": "Voeg je eerste piloot toe, of importeer een pilotenpakket vanuit het inchecken.",
+          "pl": "Dodaj pierwszego pilota albo zaimportuj paczkę pilotów z odprawy.",
+          "pt-BR": "Adicione seu primeiro piloto, ou importe um pacote de pilotos pelo check-in.",
+          "pt-PT": "Adiciona o teu primeiro piloto, ou importa um pacote de pilotos do check-in.",
+          "ro": "Adaugă primul pilot sau importă un pachet de piloți din check-in.",
+          "ru": "Добавьте первого пилота или импортируйте пакет пилотов из чек-ина.",
+          "sk": "Pridaj prvého pilota, alebo importuj balík pilotov z check-inu.",
+          "sv": "Lägg till din första pilot, eller importera ett pilotpaket från incheckningen.",
+          "sw": "Ongeza rubani wako wa kwanza, au agiza kifurushi cha marubani kutoka check-in.",
+          "ta": "உங்கள் முதல் பைலட்டைச் சேருங்கள், அல்லது செக்-இனிலிருந்து பைலட் தொகுப்பை இறக்குமதி செய்யுங்கள்.",
+          "te": "మీ మొదటి పైలట్‌ను జోడించండి, లేదా చెక్ ఇన్ నుంచి పైలట్ ప్యాక్‌ను ఇంపోర్ట్ చేయండి.",
+          "th": "เพิ่มนักบินคนแรกของคุณ หรือนำเข้าแพ็กนักบินจากหน้าเช็กอิน",
+          "tr": "İlk pilotunu ekle ya da girişten bir pilot paketi içe aktar.",
+          "uk": "Додайте першого пілота або імпортуйте пакет пілотів із чек-іну.",
+          "ur": "اپنا پہلا پائلٹ شامل کریں، یا چیک اِن سے پائلٹ پیک امپورٹ کریں۔",
+          "vi": "Thêm pilot đầu tiên, hoặc nhập gói pilot từ mục check-in.",
+          "zh-Hans": "添加你的第一位飞手，或从签到中导入飞手包。",
+          "zh-Hant": "新增你的第一位飛手，或從報到匯入飛手包。"
+        }
+      },
+      {
+        "slot": "pilot.badges",
+        "kind": "status",
+        "action": "pilot-badge",
+        "context": [
+          "pilot"
+        ]
+      },
+      {
+        "slot": "events.sync.status",
+        "kind": "status",
+        "action": "sync-status",
+        "when": "linked"
+      },
+      {
+        "slot": "events.new.createAt",
+        "kind": "create-at",
+        "id": "aufpv",
+        "action": "create-at",
+        "note": "create-at-note",
+        "registration": true
+      }
+    ],
+    "commands": [
+      {
+        "id": "connect",
+        "label": "Connect AUFPV",
+        "group": "Settings",
+        "icon": "link",
+        "to": "/settings/website",
+        "keywords": [
+          "aufpv",
+          "link",
+          "publish",
+          "club page",
+          "sync",
+          "lap corrections"
+        ],
+        "labels": {
+          "ar": "ربط AUFPV",
+          "bn": "AUFPV সংযুক্ত করুন",
+          "cs": "Připojit AUFPV",
+          "da": "Forbind AUFPV",
+          "de": "AUFPV verbinden",
+          "el": "Σύνδεση AUFPV",
+          "es": "Conectar AUFPV",
+          "fa": "اتصال به AUFPV",
+          "fi": "Yhdistä AUFPV",
+          "fil": "Ikonekta ang AUFPV",
+          "fr": "Connecter AUFPV",
+          "he": "חיבור AUFPV",
+          "hi": "AUFPV कनेक्ट करें",
+          "hu": "AUFPV csatlakoztatása",
+          "id": "Hubungkan AUFPV",
+          "it": "Collega AUFPV",
+          "ja": "AUFPVに接続",
+          "ko": "AUFPV 연결",
+          "mr": "AUFPV कनेक्ट करा",
+          "ms": "Sambung AUFPV",
+          "nb": "Koble til AUFPV",
+          "nl": "AUFPV verbinden",
+          "pl": "Połącz z AUFPV",
+          "pt-BR": "Conectar a AUFPV",
+          "pt-PT": "Ligar a AUFPV",
+          "ro": "Conectează AUFPV",
+          "ru": "Подключить AUFPV",
+          "sk": "Pripojiť AUFPV",
+          "sv": "Anslut AUFPV",
+          "sw": "Unganisha AUFPV",
+          "ta": "AUFPV-ஐ இணை",
+          "te": "AUFPV ను కనెక్ట్ చేయండి",
+          "th": "เชื่อมต่อ AUFPV",
+          "tr": "AUFPV'yi bağla",
+          "uk": "Підключити AUFPV",
+          "ur": "AUFPV جوڑیں",
+          "vi": "Kết nối AUFPV",
+          "zh-Hans": "连接 AUFPV",
+          "zh-Hant": "連接 AUFPV"
+        }
+      },
+      {
+        "id": "sync-meeting",
+        "label": "Sync meeting from AUFPV",
+        "group": "Events",
+        "icon": "download",
+        "to": "/settings/website#meeting-sync",
+        "keywords": [
+          "aufpv",
+          "meeting",
+          "pilots",
+          "time trials",
+          "import",
+          "setup"
+        ],
+        "labels": {
+          "ar": "مزامنة الاجتماع من AUFPV",
+          "bn": "AUFPV থেকে মিটিং সিঙ্ক করুন",
+          "cs": "Synchronizovat setkání z AUFPV",
+          "da": "Synkronisér møde fra AUFPV",
+          "de": "Meeting von AUFPV synchronisieren",
+          "el": "Συγχρονισμός συνάντησης από το AUFPV",
+          "es": "Sincronizar reunión desde AUFPV",
+          "fa": "همگام‌سازی جلسه از AUFPV",
+          "fi": "Synkronoi tapaaminen AUFPV:ltä",
+          "fil": "I-sync ang meeting mula sa AUFPV",
+          "fr": "Synchroniser la réunion depuis AUFPV",
+          "he": "סנכרון מפגש מ-AUFPV",
+          "hi": "AUFPV से मीटिंग सिंक करें",
+          "hu": "Találkozó szinkronja az AUFPV-ből",
+          "id": "Sinkronkan pertemuan dari AUFPV",
+          "it": "Sincronizza la riunione da AUFPV",
+          "ja": "AUFPVからミーティングを同期",
+          "ko": "AUFPV에서 미팅 동기화",
+          "mr": "AUFPV वरून मीटिंग सिंक करा",
+          "ms": "Segerakkan mesyuarat daripada AUFPV",
+          "nb": "Synkroniser møte fra AUFPV",
+          "nl": "Meeting synchroniseren vanaf AUFPV",
+          "pl": "Synchronizuj spotkanie z AUFPV",
+          "pt-BR": "Sincronizar reunião da AUFPV",
+          "pt-PT": "Sincronizar reunião da AUFPV",
+          "ro": "Sincronizează întâlnirea de la AUFPV",
+          "ru": "Синхронизировать встречу из AUFPV",
+          "sk": "Synchronizovať stretnutie z AUFPV",
+          "sv": "Synka möte från AUFPV",
+          "sw": "Sawazisha mkutano kutoka AUFPV",
+          "ta": "AUFPV-இலிருந்து சந்திப்பை ஒத்திசை",
+          "te": "AUFPV నుంచి మీటింగ్‌ను సింక్ చేయండి",
+          "th": "ซิงก์การประชุมจาก AUFPV",
+          "tr": "Buluşmayı AUFPV'den eşitle",
+          "uk": "Синхронізувати зустріч з AUFPV",
+          "ur": "AUFPV سے میٹنگ سنک کریں",
+          "vi": "Đồng bộ cuộc họp từ AUFPV",
+          "zh-Hans": "从 AUFPV 同步聚会",
+          "zh-Hant": "從 AUFPV 同步聚會"
+        }
+      },
+      {
+        "id": "import-pack",
+        "label": "Import AUFPV pilot pack",
+        "group": "Pilots",
+        "icon": "import",
+        "to": "/pilots?import=1",
+        "keywords": [
+          "zip",
+          "csv",
+          "aufpv",
+          "pilot pack"
+        ],
+        "labels": {
+          "ar": "استيراد حزمة طيارين AUFPV",
+          "bn": "AUFPV পাইলট প্যাক ইমপোর্ট করুন",
+          "cs": "Importovat balíček pilotů AUFPV",
+          "da": "Importér AUFPV-pilotpakke",
+          "de": "AUFPV-Pilotenpaket importieren",
+          "el": "Εισαγωγή πακέτου πιλότων AUFPV",
+          "es": "Importar paquete de pilotos de AUFPV",
+          "fa": "وارد کردن بسته خلبان AUFPV",
+          "fi": "Tuo AUFPV-lentäjäpaketti",
+          "fil": "I-import ang AUFPV pilot pack",
+          "fr": "Importer un pack de pilotes AUFPV",
+          "he": "ייבוא חבילת טייסים של AUFPV",
+          "hi": "AUFPV पायलट पैक इम्पोर्ट करें",
+          "hu": "AUFPV pilótacsomag importálása",
+          "id": "Impor paket pilot AUFPV",
+          "it": "Importa pacchetto piloti AUFPV",
+          "ja": "AUFPVパイロットパックを取り込む",
+          "ko": "AUFPV 파일럿 팩 가져오기",
+          "mr": "AUFPV पायलट पॅक इम्पोर्ट करा",
+          "ms": "Import pek pilot AUFPV",
+          "nb": "Importer AUFPV-pilotpakke",
+          "nl": "AUFPV-pilotenpakket importeren",
+          "pl": "Importuj paczkę pilotów AUFPV",
+          "pt-BR": "Importar pacote de pilotos da AUFPV",
+          "pt-PT": "Importar pacote de pilotos da AUFPV",
+          "ro": "Importă pachet de piloți AUFPV",
+          "ru": "Импорт пакета пилотов AUFPV",
+          "sk": "Importovať balík pilotov AUFPV",
+          "sv": "Importera AUFPV-pilotpaket",
+          "sw": "Leta kifurushi cha marubani cha AUFPV",
+          "ta": "AUFPV பைலட் தொகுப்பை இறக்குமதி செய்",
+          "te": "AUFPV పైలట్ ప్యాక్‌ను ఇంపోర్ట్ చేయండి",
+          "th": "นำเข้าแพ็กนักบิน AUFPV",
+          "tr": "AUFPV pilot paketini içe aktar",
+          "uk": "Імпортувати пакет пілотів AUFPV",
+          "ur": "AUFPV پائلٹ پیک امپورٹ کریں",
+          "vi": "Nhập gói pilot AUFPV",
+          "zh-Hans": "导入 AUFPV 飞手包",
+          "zh-Hant": "匯入 AUFPV 飛手包"
+        }
+      },
+      {
+        "id": "paste-round",
+        "label": "Paste a round from AUFPV",
+        "group": "Rounds",
+        "icon": "bracket",
+        "to": "/settings/website#paste-round",
+        "keywords": [
+          "aufpv",
+          "bracket",
+          "import",
+          "heats",
+          "paste round"
+        ],
+        "labels": {
+          "ar": "لصق جولة من AUFPV",
+          "bn": "AUFPV থেকে একটি রাউন্ড পেস্ট করুন",
+          "cs": "Vložit rundu z AUFPV",
+          "da": "Indsæt en runde fra AUFPV",
+          "de": "Einen Durchgang aus AUFPV einfügen",
+          "el": "Επικόλληση round από το AUFPV",
+          "es": "Pegar una ronda de AUFPV",
+          "fa": "چسباندن راند از AUFPV",
+          "fi": "Liitä kierros AUFPV:stä",
+          "fil": "Mag-paste ng round mula sa AUFPV",
+          "fr": "Coller une ronde depuis AUFPV",
+          "he": "הדבקת סיבוב מ-AUFPV",
+          "hi": "AUFPV से राउंड पेस्ट करें",
+          "hu": "Forduló beillesztése az AUFPV-ből",
+          "id": "Tempel ronde dari AUFPV",
+          "it": "Incolla un round da AUFPV",
+          "ja": "AUFPVからラウンドを貼り付け",
+          "ko": "AUFPV의 라운드 붙여넣기",
+          "mr": "AUFPV मधून राउंड पेस्ट करा",
+          "ms": "Tampal round daripada AUFPV",
+          "nb": "Lim inn en omgang fra AUFPV",
+          "nl": "Een ronde uit AUFPV plakken",
+          "pl": "Wklej rundę z AUFPV",
+          "pt-BR": "Colar uma rodada da AUFPV",
+          "pt-PT": "Colar uma ronda da AUFPV",
+          "ro": "Lipește o rundă din AUFPV",
+          "ru": "Вставьте раунд из AUFPV",
+          "sk": "Vložiť sériu z AUFPV",
+          "sv": "Klistra in en omgång från AUFPV",
+          "sw": "Bandika raundi kutoka AUFPV",
+          "ta": "AUFPV-இலிருந்து சுற்றை ஒட்டு",
+          "te": "AUFPV నుంచి రౌండ్‌ను పేస్ట్ చేయండి",
+          "th": "วางราวด์จาก AUFPV",
+          "tr": "AUFPV'den bir raunt yapıştır",
+          "uk": "Вставити раунд з AUFPV",
+          "ur": "AUFPV سے راؤنڈ پیسٹ کریں",
+          "vi": "Dán một chặng từ AUFPV",
+          "zh-Hans": "从 AUFPV 粘贴一轮",
+          "zh-Hant": "貼上來自 AUFPV 的一輪"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "id": "aufpv",
+        "label": "AUFPV",
+        "kinds": [
+          "registration",
+          "media",
+          "import",
+          "elrs-uid",
+          "elrs-layout",
+          "pilot-link"
+        ],
+        "clubImport": true,
+        "hint": "Results sync to the club page",
+        "hints": {
+          "ar": "تتزامن النتائج مع صفحة النادي",
+          "bn": "ফলাফল ক্লাব পেজে সিঙ্ক হয়",
+          "cs": "Výsledky se synchronizují na stránku klubu",
+          "da": "Resultater synkroniseres til klubsiden",
+          "de": "Ergebnisse werden mit der Club-Seite synchronisiert",
+          "el": "Τα αποτελέσματα συγχρονίζονται στη σελίδα του κλαμπ",
+          "es": "Los resultados se sincronizan con la página del club",
+          "fa": "نتایج با صفحه باشگاه همگام می‌شوند",
+          "fi": "Tulokset synkronoituvat kerhosivulle",
+          "fil": "Nagsi-sync ang mga resulta sa club page",
+          "fr": "Les résultats se synchronisent avec la page du club",
+          "he": "התוצאות מסתנכרנות לעמוד המועדון",
+          "hi": "नतीजे क्लब पेज पर सिंक होते हैं",
+          "hu": "Az eredmények szinkronizálódnak a klub oldalával",
+          "id": "Hasil tersinkron ke halaman klub",
+          "it": "I risultati si sincronizzano con la pagina del club",
+          "ja": "結果はクラブページに同期されます",
+          "ko": "결과가 클럽 페이지에 동기화돼요",
+          "mr": "निकाल क्लब पेजवर सिंक होतात",
+          "ms": "Keputusan disegerakkan ke halaman kelab",
+          "nb": "Resultater synkroniseres til klubbsiden",
+          "nl": "Resultaten worden gesynchroniseerd met de clubpagina",
+          "pl": "Wyniki synchronizują się ze stroną klubu",
+          "pt-BR": "Os resultados sincronizam com a página do clube",
+          "pt-PT": "Os resultados sincronizam com a página do clube",
+          "ro": "Rezultatele se sincronizează cu pagina clubului",
+          "ru": "Результаты синхронизируются со страницей клуба",
+          "sk": "Výsledky sa synchronizujú na stránku klubu",
+          "sv": "Resultat synkas till klubbsidan",
+          "sw": "Matokeo husawazishwa kwenye ukurasa wa klabu",
+          "ta": "முடிவுகள் கிளப் பக்கத்துடன் ஒத்திசையும்",
+          "te": "ఫలితాలు క్లబ్ పేజీకి సింక్ అవుతాయి",
+          "th": "ผลซิงก์ไปหน้าคลับ",
+          "tr": "Sonuçlar kulüp sayfasına eşitlenir",
+          "uk": "Результати синхронізуються зі сторінкою клубу",
+          "ur": "نتائج کلب صفحے پر سنک ہوتے ہیں",
+          "vi": "Kết quả đồng bộ lên trang câu lạc bộ",
+          "zh-Hans": "成绩同步到俱乐部页面",
+          "zh-Hant": "成績會同步到俱樂部頁面"
+        }
+      },
+      {
+        "id": "aufpv-pilot-pack",
+        "label": "AUFPV",
+        "kinds": [
+          "registration",
+          "import"
+        ]
+      }
+    ]
+  },
+  "type": "integration",
+  "categories": [
+    "club-platforms",
+    "results"
+  ],
+  "keywords": [
+    "aufpv",
+    "sync",
+    "results",
+    "meeting",
+    "brackets",
+    "sign in",
+    "australia"
+  ],
+  "minHostVersion": "2.0.0-beta.223",
+  "entry": {
+    "run": {
+      "windows": "bin/aufpv.exe",
+      "default": "bin/aufpv"
+    }
+  },
+  "apiScopes": [
+    "read",
+    "stream",
+    "events:write",
+    "pilots:write",
+    "race-control",
+    "laps:write",
+    "elrs",
+    "ai",
+    "sync",
+    "settings",
+    "results:write"
+  ],
+  "adopt": {
+    "collections": {
+      "platforms": "platforms",
+      "aufpv-sync-queue": "aufpv-sync-queue",
+      "platform-lap-corrections": "platform-lap-corrections",
+      "event-platform-links": "event-platform-links",
+      "aufpv-event-clubs": "aufpv-event-clubs",
+      "aufpv-members": "aufpv-members",
+      "aufpv-member-cursors": "aufpv-member-cursors",
+      "paste-round-imports": "paste-round-imports",
+      "aufpv-meeting-sync": "aufpv-meeting-sync",
+      "aufpv-pilot-ids": "aufpv-pilot-ids",
+      "aufpv-bracket-sync": "aufpv-bracket-sync"
+    },
+    "settings": {
+      "elrs.aufpv": "settings/elrs.aufpv"
+    }
+  },
+  "ui": {
+    "static": "ui"
+  }
+}

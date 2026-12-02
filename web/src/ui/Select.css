@@ -1,0 +1,22 @@
+.ui-select {
+  position: relative;
+  padding: 0;
+}
+.ui-select__input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-block: 0;
+  padding-inline: var(--space-3) calc(var(--space-3) + 22px);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.ui-select__input option {
+  background: var(--surface);
+  color: var(--text);
+}
+.ui-select__chevron {
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  pointer-events: none;
+  color: var(--muted);
+}

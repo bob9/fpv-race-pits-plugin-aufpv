@@ -1,0 +1,24 @@
+.ui-spinner {
+  display: inline-flex;
+  flex: none;
+  color: var(--accent);
+}
+.ui-button .ui-spinner,
+.ui-spinner--inherit {
+  color: currentColor;
+}
+.ui-spinner__blades {
+  transform-origin: 12px 12px;
+  animation: ui-spin 0.45s linear infinite;
+}
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner__blades {
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

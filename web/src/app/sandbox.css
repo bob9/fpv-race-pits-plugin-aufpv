@@ -1,0 +1,30 @@
+/*
+ * A plugin page sits inside one of the app's screens (or its dialog), on the app's own background: the page itself
+ * is see-through and as tall as its content, so an inline panel can ask the app for exactly that height.
+ */
+html,
+body {
+  background: transparent;
+}
+body {
+  min-height: 0;
+  background-attachment: scroll;
+}
+#root {
+  display: flow-root;
+}
+/* Cards stack the way the app's Website & sharing page stacks them. */
+.frp-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.frp-page--padded {
+  padding: var(--space-4);
+}
+/* The app's Website & sharing column (features/aufpv/WebsitePage), without its page-end space: the panel ends where
+   its last card does. */
+.aufpv-page.frp-embedded {
+  padding: 2px;
+  padding-bottom: 2px;
+}

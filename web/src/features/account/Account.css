@@ -1,0 +1,307 @@
+/* Sign in to your club sites: the account button, its panel, the sign-in screen and each site's block. */
+
+.topbar__account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--separator);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.topbar__account:hover {
+  background: var(--fill);
+}
+.topbar__account:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.topbar__account[data-signed-in="false"] {
+  border-color: var(--accent);
+}
+
+/* The account button's pop-up: a little wider than other pop-ups, never past the window; the panel fills it. */
+.ui-popover.acct-popover {
+  width: min(400px, calc(100vw - 16px));
+  max-width: min(400px, calc(100vw - 16px));
+}
+.acct-panel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  display: grid;
+  gap: 12px;
+}
+.acct-panel .acct-sites,
+.acct-panel .acct-sites__site,
+.acct-panel .acct-site {
+  min-width: 0;
+}
+.acct-panel__summary {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.acct-panel__foot {
+  margin: 0;
+}
+
+.acct-sites {
+  display: grid;
+  gap: 12px;
+}
+.acct-sites__site {
+  display: grid;
+  gap: 6px;
+}
+.acct-sites__name {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.acct-site {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--raised);
+}
+.acct-site.is-compact {
+  padding: 12px;
+}
+.acct-site.is-waiting {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.acct-site__title {
+  margin: 0;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.acct-site__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acct-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.acct-warn {
+  margin: 0;
+  color: var(--warning);
+  font-size: 0.875rem;
+}
+.acct-other {
+  font-size: 0.875rem;
+  justify-self: start;
+}
+
+.acct-clubs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.acct-club {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 6px;
+  font-size: 0.9375rem;
+}
+.acct-club.is-off .acct-club__name {
+  color: var(--muted);
+}
+.acct-club__problem {
+  grid-column: 2;
+  font-size: 0.8125rem;
+  color: var(--warning);
+}
+
+.acct-device {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+.acct-device__text {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 6px;
+}
+.acct-code {
+  margin: 0;
+  font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.75rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.acct-welcome .acct-sites {
+  margin-top: 4px;
+}
+
+.acct-or {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.acct-or::before,
+.acct-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--separator);
+}
+
+/* "How AUFPV works": folded away until asked. */
+.acct-about {
+  font-size: 0.875rem;
+}
+.acct-about > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+  width: fit-content;
+}
+.acct-about > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.acct-about__points {
+  margin: 10px 0 0;
+  display: grid;
+  gap: 10px;
+}
+.acct-about__point dt {
+  font-weight: 600;
+}
+.acct-about__point dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* AUFPV: "Which club do you sign in to?" */
+.acct-picker {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.acct-picker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* One club with its tick: the whole row is the tick's label. */
+.acct-picker__row {
+  padding: 8px 12px;
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+}
+.acct-picker__row:hover {
+  background: var(--fill);
+}
+.acct-picker__row:has(input:checked) {
+  border-color: var(--accent);
+}
+.acct-picker__row.is-national {
+  border-style: dashed;
+}
+.acct-picker__label {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.acct-picker__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.acct-picker__host {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.acct-choice {
+  overflow-wrap: anywhere;
+}
+.acct-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.acct-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* A site's card (All events, New event): signed in is one line. */
+.acct-bar {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+.acct-bar__line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 4px 14px;
+  font-size: 0.875rem;
+}
+.acct-bar__who {
+  color: var(--muted);
+}
+.acct-bar .acct-picker,
+.acct-bar .acct-site {
+  justify-self: stretch;
+}
+
+/* Create a club (fpv-race-pits.com): a quiet line, then what happens while the club is made on the website. */
+.acct-newclub {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+.acct-newclub--idle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.acct-newclub__text {
+  margin: 0;
+  font-weight: 600;
+}

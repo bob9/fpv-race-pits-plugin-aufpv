@@ -1,0 +1,64 @@
+.ui-iconbutton {
+  --_s: var(--control-h);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--_s);
+  height: var(--_s);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.ui-iconbutton::before {
+  /* Keep a 44px touch target even when visually smaller. */
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--_s) - var(--touch-min)) / 2));
+}
+.ui-iconbutton:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+.ui-iconbutton:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.ui-iconbutton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ui-iconbutton[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.ui-iconbutton--filled {
+  background: var(--fill);
+  color: var(--text);
+}
+.ui-iconbutton--filled:hover {
+  background: var(--fill-strong);
+}
+.ui-iconbutton--tinted {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.ui-iconbutton--destructive {
+  color: var(--danger-text);
+}
+.ui-iconbutton--destructive:hover {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+.ui-iconbutton--sm {
+  --_s: var(--control-h-sm);
+  font-size: 17px;
+}
+.ui-iconbutton--lg {
+  --_s: var(--control-h-lg);
+  font-size: 24px;
+}

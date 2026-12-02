@@ -1,0 +1,220 @@
+/*
+ * fpv-race-pits design tokens.
+ * Colour, font, radius and density tokens are written at runtime by the theme engine (src/theme/engine.ts)
+ * from the club theme. The values below are only the first-paint fallback (Race Night) and the
+ * static scales (type, spacing, shadow, motion, z-index) that themes do not change.
+ *
+ * RULE: components never hardcode colours. Use var(--…) tokens; lane colours via var(--lane-N).
+ */
+
+:root {
+  /* ---- Colour fallbacks (light) ---- */
+  --brand: #ffb020; --on-brand: #1d1d1f;
+  --accent: #0071e3; --on-accent: #ffffff; --accent-text: #0071e3; --accent-soft: #e6f0fc;
+  --accent-hover: #0066cc; --accent-pressed: #005fbf;
+  --bg: #f5f5f7; --surface: #ffffff; --raised: #f2f2f4; --border: #d8d8dd; --separator: #e8e8ec;
+  --text: #1d1d1f; --muted: #6e6e73; --subtle: #9a9aa0;
+  --fill: rgb(110 110 115 / 14%); --fill-strong: rgb(110 110 115 / 22%);
+  --success: #1e9e4a; --success-text: #1a7f3c; --success-soft: #e4f3e9;
+  --warning: #c27803; --warning-text: #9a5f00; --warning-soft: #f8efe0;
+  --danger: #d70015; --danger-text: #d70015; --danger-soft: #fbe0e2;
+  --info: #0071e3; --info-text: #0071e3; --info-soft: #e6f0fc;
+  --live: #e3202c; --live-text: #d01c27; --live-soft: #fce4e5;
+  --pb: #8a3ffc; --pb-text: #7a2ff0; --pb-soft: #f1e8ff;
+  --on-success: #111114; --on-warning: #111114; --on-danger: #fff; --on-info: #fff; --on-live: #fff; --on-pb: #fff;
+  --lane-1: #da2c27; --lane-2: #f08300; --lane-3: #e0b000; --lane-4: #1fa544;
+  --lane-5: #1ea7d6; --lane-6: #0a6cff; --lane-7: #9a3fd0; --lane-8: #e5408a;
+  --on-lane-1: #fff; --on-lane-2: #111114; --on-lane-3: #111114; --on-lane-4: #111114;
+  --on-lane-5: #111114; --on-lane-6: #fff; --on-lane-7: #fff; --on-lane-8: #fff;
+  --chrome: rgb(245 245 247 / 72%); --chrome-surface: rgb(255 255 255 / 78%);
+  --focus-ring: rgb(224 120 0 / 55%);
+  --scrim: rgb(20 20 24 / 32%);
+
+  /* ---- Design 2.0 surface tokens (engine derives these from the club colours) ---- */
+  --glass: rgb(255 255 255 / 82%);
+  --glass-strong: rgb(255 255 255 / 94%);
+  --glass-top: rgb(255 255 255 / 96%);
+  --glass-bottom: rgb(255 255 255 / 84%);
+  --glass-border: rgb(11 13 18 / 8%);
+  --glass-border-strong: rgb(11 13 18 / 13%);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 90%);
+  --glow-accent: rgb(224 120 0 / 12%);
+  --glow-accent-strong: rgb(224 120 0 / 28%);
+  --glow-cool: rgb(10 126 168 / 7%);
+  --accent-2: #f0b56b;
+  --accent-deep: #af5d00;
+  --accent-gradient: linear-gradient(90deg, var(--accent), var(--accent-2));
+  --brand-gradient: linear-gradient(160deg, var(--brand), #ff7a1a);
+  --page-glow: radial-gradient(1200px 620px at 88% -12%, var(--glow-accent), transparent 62%), radial-gradient(900px 520px at -12% 112%, var(--glow-cool), transparent 62%);
+  --shadow-glow: 0 18px 40px rgb(224 120 0 / 26%);
+  --shadow-glow-sm: 0 8px 22px rgb(224 120 0 / 22%);
+  --status-glow: 0 0 10px rgb(61 220 151 / 90%);
+  --live-glow: 0 0 12px rgb(255 59 92 / 85%);
+  --pb-gradient: linear-gradient(160deg, rgb(124 58 237 / 14%), rgb(124 58 237 / 3%));
+  --pb-border: rgb(124 58 237 / 30%);
+  --lane-1-glow: rgb(218 44 39 / 22%); --lane-2-glow: rgb(240 131 0 / 22%); --lane-3-glow: rgb(224 176 0 / 22%); --lane-4-glow: rgb(31 165 68 / 22%);
+  --lane-5-glow: rgb(30 167 214 / 22%); --lane-6-glow: rgb(10 108 255 / 22%); --lane-7-glow: rgb(154 63 208 / 22%); --lane-8-glow: rgb(229 64 138 / 22%);
+
+  /* ---- Typography ---- */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter Variable", "Inter", "Segoe UI Variable", "Segoe UI", system-ui, Roboto, sans-serif;
+  --font-display: "Archivo Variable", "Archivo", var(--font-sans);
+  /* Headline setting for the club's display face (engine: weight/width/tracking per font). */
+  --display-weight: 900;
+  --display-stretch: 75%;
+  --display-tracking: -0.005em;
+  --heading-weight: 760;
+  --font-mono: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --text-scale: 1;
+  --text-2xs: calc(11px * var(--text-scale));
+  --text-xs: calc(12px * var(--text-scale));
+  --text-sm: calc(13px * var(--text-scale));
+  --text-base: calc(15px * var(--text-scale));
+  --text-md: calc(17px * var(--text-scale));
+  --text-lg: calc(20px * var(--text-scale));
+  --text-xl: calc(24px * var(--text-scale));
+  --text-2xl: calc(30px * var(--text-scale));
+  --text-3xl: calc(40px * var(--text-scale));
+  --text-4xl: calc(56px * var(--text-scale));
+  --text-display: calc(clamp(44px, 5.2vw, 80px) * var(--text-scale));
+  --text-hero: calc(clamp(48px, 5vw, 72px) * var(--text-scale));
+  --text-clock-hero: calc(clamp(56px, 6.4vw, 104px) * var(--text-scale));
+  --tracking-eyebrow: 0.14em;
+  --leading-tight: 1.1;
+  --leading-snug: 1.25;
+  --leading-normal: 1.47;
+  --tracking-tight: -0.022em;
+  --tracking-display: -0.03em;
+  --tracking-caps: 0.06em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---- Spacing: 8-pt grid (with a 4px half-step) ---- */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --gutter: clamp(16px, 3vw, 40px);
+
+  /* ---- Radii (scaled from theme radius) ---- */
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 23px;
+  --radius-2xl: 28px;
+  --radius-tile: 22px;
+  --radius-control: 12px;
+  --radius-full: 999px;
+
+  /* ---- Density ---- */
+  --control-h: 44px;
+  --control-h-sm: 32px;
+  --control-h-lg: 52px;
+  --row-pad-y: 12px;
+  --card-pad: 24px;
+  --touch-min: 44px;
+
+  /* ---- Elevation ---- */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 4%), 0 1px 1px rgb(0 0 0 / 3%);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 5%), 0 8px 24px rgb(0 0 0 / 6%);
+  --shadow-3: 0 8px 20px rgb(0 0 0 / 8%), 0 24px 64px rgb(0 0 0 / 12%);
+  --shadow-pop: 0 0 0 0.5px rgb(0 0 0 / 8%), 0 10px 30px rgb(0 0 0 / 14%), 0 2px 6px rgb(0 0 0 / 6%);
+  --hairline-highlight: inset 0 0 0 0.5px rgb(0 0 0 / 0%);
+  --shadow-hero: 0 1px 2px rgb(0 0 0 / 4%), 0 24px 60px rgb(20 22 30 / 10%);
+  --shadow-tile: 0 14px 34px rgb(20 22 30 / 18%);
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur: 200ms;
+  --dur-slow: 300ms;
+
+  /* ---- Layers ---- */
+  --z-sticky: 20;
+  --z-nav: 30;
+  --z-popover: 50;
+  --z-sheet: 60;
+  --z-dialog: 70;
+  --z-toast: 80;
+  --z-tooltip: 90;
+
+  /* ---- Layout ---- */
+  --topbar-h: 56px;
+  --sidebar-w: 248px;
+  --tabbar-h: 64px;
+  --content-max: 1440px;
+  --readable-max: 720px;
+
+  color-scheme: light;
+}
+
+/* Dark fallbacks: used before the theme loads when the OS is dark, or when data-theme="dark". */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand: #ffb020; --on-brand: #1d1d1f;
+    --accent: #ffb020; --on-accent: #07080b; --accent-text: #ffb020; --accent-soft: #3a2c12;
+    --accent-hover: #ffb836; --accent-pressed: #d69419;
+    --bg: #07080b; --surface: #111318; --raised: #1a1d24; --border: #2a2e38; --separator: #20232b;
+    --text: #f4f6fa; --muted: #9aa3ae; --subtle: #858d99;
+    --fill: rgb(154 163 174 / 24%); --fill-strong: rgb(154 163 174 / 34%);
+    --glass: rgb(244 246 250 / 4.5%); --glass-strong: rgb(244 246 250 / 7.5%);
+    --glass-top: rgb(244 246 250 / 6.5%); --glass-bottom: rgb(244 246 250 / 2.2%);
+    --glass-border: rgb(244 246 250 / 9%); --glass-border-strong: rgb(244 246 250 / 14%);
+    --glass-highlight: inset 0 1px 0 rgb(244 246 250 / 6%);
+    --glow-accent: rgb(255 176 32 / 16%); --glow-accent-strong: rgb(255 176 32 / 35%); --glow-cool: rgb(59 213 255 / 11%);
+    --accent-2: #ffd88f; --shadow-glow: 0 18px 40px rgb(255 176 32 / 32%); --shadow-glow-sm: 0 8px 22px rgb(255 176 32 / 28%);
+    --success: #32d74b; --success-text: #32d74b; --success-soft: #1d3322;
+    --warning: #ffd60a; --warning-text: #ffd60a; --warning-soft: #3a3417;
+    --danger: #ff6961; --danger-text: #ff6961; --danger-soft: #3c2224;
+    --info: #64d2ff; --info-text: #64d2ff; --info-soft: #1e3640;
+    --live: #ff453a; --live-text: #ff5a50; --live-soft: #3d1f1e;
+    --pb: #c59bff; --pb-text: #c59bff; --pb-soft: #33294a;
+    --on-success: #111114; --on-warning: #111114; --on-danger: #111114; --on-info: #111114; --on-live: #111114; --on-pb: #111114;
+    --chrome: rgb(7 8 11 / 72%); --chrome-surface: rgb(17 19 24 / 78%);
+    --focus-ring: rgb(255 176 32 / 55%);
+    --scrim: rgb(0 0 0 / 60%);
+    color-scheme: dark;
+  }
+}
+
+[data-theme="dark"] {
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-2: 0 2px 8px rgb(0 0 0 / 30%), 0 12px 32px rgb(0 0 0 / 28%);
+  --shadow-3: 0 12px 28px rgb(0 0 0 / 40%), 0 32px 80px rgb(0 0 0 / 45%);
+  --shadow-pop: 0 0 0 0.5px rgb(255 255 255 / 10%), 0 16px 40px rgb(0 0 0 / 50%), 0 2px 8px rgb(0 0 0 / 30%);
+  --hairline-highlight: inset 0 0.5px 0 rgb(255 255 255 / 6%);
+  --shadow-hero: 0 30px 80px rgb(0 0 0 / 45%);
+  --shadow-tile: 0 20px 50px rgb(0 0 0 / 50%);
+}
+
+/* Light reset, so a light ThemeScope nested inside a dark page gets light elevation. */
+[data-theme="light"] {
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 4%), 0 1px 1px rgb(0 0 0 / 3%);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 5%), 0 8px 24px rgb(0 0 0 / 6%);
+  --shadow-3: 0 8px 20px rgb(0 0 0 / 8%), 0 24px 64px rgb(0 0 0 / 12%);
+  --shadow-pop: 0 0 0 0.5px rgb(0 0 0 / 8%), 0 10px 30px rgb(0 0 0 / 14%), 0 2px 6px rgb(0 0 0 / 6%);
+  --hairline-highlight: inset 0 0 0 0.5px rgb(0 0 0 / 0%);
+  --shadow-hero: 0 1px 2px rgb(0 0 0 / 4%), 0 24px 60px rgb(20 22 30 / 10%);
+  --shadow-tile: 0 14px 34px rgb(20 22 30 / 18%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+}

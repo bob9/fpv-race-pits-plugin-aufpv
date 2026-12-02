@@ -1,0 +1,14 @@
+.ui-textarea {
+  align-items: stretch;
+  padding: 10px var(--space-3);
+}
+.ui-textarea__input {
+  resize: vertical;
+  min-height: 0;
+  line-height: var(--leading-normal);
+}
+.ui-textarea__input--mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  tab-size: 2;
+}

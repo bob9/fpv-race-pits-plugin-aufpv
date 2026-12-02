@@ -1,0 +1,160 @@
+.ui-button {
+  --_bg: var(--fill);
+  --_fg: var(--text);
+  --_bg-hover: var(--fill-strong);
+  --_h: var(--control-h);
+  --_px: 18px;
+  --_fs: var(--text-base);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--_h);
+  min-width: var(--_h);
+  padding: 0 var(--_px);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-size: var(--_fs);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
+}
+.ui-button:hover {
+  background: var(--_bg-hover);
+  text-decoration: none;
+}
+.ui-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.ui-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+.ui-button--primary:disabled:not(.is-loading) {
+  /* Apple-style: a disabled primary turns neutral instead of a muddy tint. */
+  --_bg: var(--fill);
+  --_fg: var(--muted);
+  opacity: 0.8;
+}
+.ui-button.is-loading {
+  opacity: 1;
+  cursor: progress;
+}
+
+.ui-button--primary {
+  --_bg: var(--accent);
+  --_fg: var(--on-accent);
+  --_bg-hover: var(--accent-hover);
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-glow-sm), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+.ui-button--primary:hover:not(:disabled) {
+  box-shadow: var(--shadow-glow), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+.ui-button--primary:disabled {
+  box-shadow: none;
+}
+.ui-button--primary:active:not(:disabled) {
+  --_bg: var(--accent-pressed);
+}
+.ui-button--secondary {
+  --_bg: var(--glass);
+  --_bg-hover: var(--glass-strong);
+  box-shadow: inset 0 0 0 1px var(--glass-border-strong);
+}
+.ui-button--tertiary {
+  --_bg: transparent;
+  --_fg: var(--accent-text);
+  --_bg-hover: var(--accent-soft);
+}
+.ui-button--plain {
+  --_bg: transparent;
+  --_fg: var(--text);
+  --_bg-hover: var(--fill);
+}
+.ui-button--destructive {
+  --_bg: var(--danger-soft);
+  --_fg: var(--danger-text);
+  --_bg-hover: color-mix(in srgb, var(--danger) 22%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
+  font-weight: var(--weight-bold);
+}
+
+.ui-button--sm {
+  --_h: var(--control-h-sm);
+  --_px: 12px;
+  --_fs: var(--text-sm);
+}
+.ui-button--lg {
+  --_h: var(--control-h-lg);
+  --_px: 24px;
+  --_fs: var(--text-md);
+  border-radius: var(--radius-lg);
+}
+.ui-button--xl {
+  --_h: 72px;
+  --_px: 32px;
+  --_fs: var(--text-xl);
+  border-radius: var(--radius-xl);
+  font-family: var(--font-display);
+  font-weight: var(--heading-weight, var(--weight-bold));
+  letter-spacing: 0.01em;
+}
+/* The one huge primary: Archivo heavy, 72 px+, club-colour glow. */
+.ui-button--hero {
+  --_h: 76px;
+  --_px: 32px;
+  --_fs: calc(24px * var(--text-scale));
+  min-width: min(100%, 260px);
+  border-radius: var(--radius-xl);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-stretch: 100%;
+  letter-spacing: 0.02em;
+}
+.ui-button--hero.ui-button--primary,
+.ui-button--xl.ui-button--primary {
+  box-shadow: var(--shadow-glow), inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+.ui-button--block {
+  display: flex;
+  width: 100%;
+}
+
+.ui-button__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+}
+.ui-button__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-button__icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  margin-inline: -0.1em;
+}
+.ui-button__spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.ui-button.is-loading .ui-button__content {
+  visibility: hidden;
+}

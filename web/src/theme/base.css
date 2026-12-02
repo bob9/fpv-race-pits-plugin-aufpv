@@ -1,0 +1,274 @@
+/* Global element styles. Keep this small: components own their own styles. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: calc(var(--topbar-h) + var(--space-4));
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  /* Race Night ground: the page colour with soft glows in the club colour (top right) and a cool secondary. */
+  background: var(--page-glow), var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  letter-spacing: -0.01em;
+  transition: background-color var(--dur-slow) var(--ease-out), color var(--dur-slow) var(--ease-out);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--heading-weight, var(--weight-semibold));
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+/* A page's one h1 is big confident type in the club's headline setting (Archivo condensed heavy by default). */
+h1 {
+  font-weight: var(--display-weight, var(--weight-bold));
+  font-stretch: var(--display-stretch, 100%);
+  letter-spacing: var(--display-tracking, var(--tracking-display));
+}
+/* Small headings read better in the text face; the display face is for big confident type. */
+h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
+}
+
+/* Big display type: the club's headline face at its headline weight and width (Archivo condensed 900 by default). */
+.ui-display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  letter-spacing: var(--display-tracking);
+  line-height: 0.95;
+}
+/* Small all-caps label (section titles in glass panels, stat labels). */
+.ui-kicker {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+/* A glass panel without the Card component (for feature layouts). */
+.ui-glass {
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-highlight);
+}
+/* Status dot with a soft glow (green = good). Always pair with text. */
+.ui-glow-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: var(--status-glow);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--separator);
+  margin: var(--space-6) 0;
+}
+
+kbd {
+  font-family: var(--font-mono);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* Tabular numbers for any timing data. */
+.num,
+time,
+[data-num] {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* Thin, unobtrusive scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Links inside running text are underlined so they never rely on colour alone (WCAG 1.4.1). */
+p a,
+li > a:not([class]),
+.ui-field__hint a {
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.18em;
+}
+
+/*
+ * "Arrive and highlight" (app/arrival.tsx): the item a click brought you to flashes once — an accent outline and
+ * glow with a soft accent wash that pulses twice and fades. Reduced motion: the same outline and wash, no pulse or
+ * glow, just fading (colour, not movement — kept despite the global reduced-motion rule above).
+ * `.arrive-mark` keeps a quiet outline for a few seconds after (the exact lap chip).
+ */
+.arrive-flash {
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  animation: arrive-flash 2.6s var(--ease-out, ease-out);
+}
+@keyframes arrive-flash {
+  0%,
+  30%,
+  60% {
+    outline-color: var(--accent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 28px 6px color-mix(in srgb, var(--accent) 35%, transparent);
+    background-color: var(--accent-soft);
+  }
+  15%,
+  45% {
+    outline-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 15%, transparent);
+    background-color: color-mix(in srgb, var(--accent-soft) 50%, transparent);
+  }
+  100% {
+    outline-color: transparent;
+    box-shadow: none;
+  }
+}
+.arrive-flash.arrive-flash--still {
+  animation: arrive-still 2.6s linear !important;
+}
+@keyframes arrive-still {
+  0%,
+  60% {
+    outline-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrive-flash {
+    animation: arrive-still 2.6s linear !important;
+  }
+}
+.arrive-mark {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.arrive-flash.arrive-mark {
+  outline-width: 3px;
+}
+/* Right-to-left: icons that mean back / forward point the other way. `scale` composes with any
+   transform a component sets on the icon (disclosure rotations, hover nudges), so nothing is lost. */
+[dir='rtl'] .ui-icon:is([data-icon='chevron-left'], [data-icon='chevron-right'], [data-icon='arrow-left'], [data-icon='arrow-right'], [data-icon='undo'], [data-icon='logout']) {
+  scale: -1 1;
+}
+/* …except where left and right are physical: stepping frames and lap lines along a timeline that
+   stays left-to-right, nudging a gate or flag on the course map, and the deck's keys (drawn as the
+   club's Stream Deck shows them, so "previous" keeps its arrow beside the unmirrored "next"). */
+[dir='rtl'] :is(.rp-steps, .dsv__steps, .dsv__laps, .crs__nudge, .dk-key, .dk-arrange__row) .ui-icon[data-icon] {
+  scale: none;
+}

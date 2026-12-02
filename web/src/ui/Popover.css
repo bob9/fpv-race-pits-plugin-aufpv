@@ -1,0 +1,64 @@
+.ui-popover {
+  z-index: var(--z-popover);
+  min-width: 200px;
+  max-width: min(360px, calc(100vw - 16px));
+  /* --popover-avail: the room on its side of the trigger (set when placed), so it never runs off the window. */
+  max-height: min(480px, var(--popover-avail, calc(100dvh - 16px)));
+  overflow: auto;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--chrome-surface);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  outline: none;
+  transform-origin: top left;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur) var(--ease-spring);
+}
+.ui-popover[data-side='top'] {
+  transform-origin: bottom left;
+}
+.ui-popover[data-state='closed'] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.ui-popover[data-state='open'] {
+  opacity: 1;
+  transform: none;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-popover {
+    background: var(--surface);
+  }
+}
+
+/* Over live video (the race screen's tiles; cameras the desktop app draws under the page, where the blur is off):
+   a solid panel, so no picture, callsign or tile button shows through it, and above the race screen's own layers. */
+.ui-popover.ui-popover--solid {
+  z-index: max(var(--z-popover), calc(var(--z-dialog) + 2));
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--border);
+}
+/* A panel with more below: a thin always-visible scrollbar (overlay scrollbars hide until you scroll) and a shadow
+   at the edge that has more, so a cut-off row reads as "scroll", not "missing". Used by the race bar's panels. */
+.ui-pop-scroll,
+.ui-popover.ui-pop-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 35%, transparent) transparent;
+  background:
+    linear-gradient(var(--surface) 30%, transparent) center top / 100% 36px no-repeat local,
+    linear-gradient(transparent, var(--surface) 70%) center bottom / 100% 36px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--text) 28%, transparent), transparent) center top / 100% 12px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--text) 28%, transparent), transparent) center bottom / 100% 12px no-repeat scroll,
+    var(--surface);
+}
+.ui-pop-scroll::-webkit-scrollbar { width: 8px; }
+.ui-pop-scroll::-webkit-scrollbar-thumb { border-radius: 8px; background: color-mix(in srgb, var(--text) 35%, transparent); }
+.ui-pop-scroll::-webkit-scrollbar-track { background: transparent; }

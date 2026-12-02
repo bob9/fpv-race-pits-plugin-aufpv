@@ -1,0 +1,36 @@
+.ui-qr {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  max-width: 100%;
+}
+.ui-qr__tile {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 6%;
+  border-radius: var(--radius-lg);
+  /* Fixed black-on-white: scanners need maximum contrast regardless of theme. */
+  background: #fff;
+  box-shadow: var(--shadow-1), 0 0 0 0.5px var(--separator);
+}
+.ui-qr__modules {
+  fill: #000;
+}
+.ui-qr__error {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #555;
+  font-size: var(--text-xs);
+  text-align: center;
+}
+.ui-qr__caption {
+  max-width: 100%;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+  text-align: center;
+}

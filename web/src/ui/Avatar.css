@@ -1,0 +1,100 @@
+.ui-avatar {
+  --_s: 40px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--_s);
+  height: var(--_s);
+  border-radius: 50%;
+}
+.ui-avatar--xs { --_s: 24px; font-size: 10px; }
+.ui-avatar--sm { --_s: 32px; font-size: 12px; }
+.ui-avatar--md { --_s: 40px; font-size: 14px; }
+.ui-avatar--lg { --_s: 56px; font-size: 19px; }
+.ui-avatar--xl { --_s: 96px; font-size: 32px; }
+.ui-avatar__inner {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: color-mix(in oklch, oklch(var(--_av-bg-l) 0.12 var(--_hue)) var(--_av-bg-mix), var(--surface));
+  color: color-mix(in oklch, oklch(var(--_av-fg-l) 0.14 var(--_hue)) var(--_av-fg-mix), var(--text));
+}
+/* Mode-dependent values are inherited custom properties (not descendant selectors) so nested ThemeScopes work. */
+:root,
+[data-theme='light'] {
+  --_av-bg-l: 0.72;
+  --_av-bg-mix: 26%;
+  --_av-fg-l: 0.5;
+  --_av-fg-mix: 80%;
+}
+[data-theme='dark'] {
+  --_av-bg-l: 0.6;
+  --_av-bg-mix: 30%;
+  --_av-fg-l: 0.85;
+  --_av-fg-mix: 85%;
+}
+.ui-avatar.has-ring .ui-avatar__inner {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--_ring);
+}
+.ui-avatar--xs.has-ring .ui-avatar__inner,
+.ui-avatar--sm.has-ring .ui-avatar__inner {
+  box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px var(--_ring);
+}
+.ui-avatar__inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Until the photo has painted, the initials show and the image waits off-layout. */
+.ui-avatar__inner img.is-loading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.ui-avatar__initials {
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+.ui-avatar__status {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: max(8px, calc(var(--_s) * 0.26));
+  height: max(8px, calc(var(--_s) * 0.26));
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+  background: var(--subtle);
+}
+.ui-avatar__status.is-online { background: var(--success); }
+.ui-avatar__status.is-live { background: var(--live); }
+.ui-avatar__status.is-warning { background: var(--warning); }
+
+/* Presence stack: overlapping discs with a ring in the page colour. */
+.ui-avatar-stack {
+  display: inline-flex;
+  align-items: center;
+  padding-inline-start: 8px;
+}
+.ui-avatar-stack > * {
+  margin-inline-start: -8px;
+  box-shadow: 0 0 0 2px var(--bg);
+  border-radius: 50%;
+}
+.ui-avatar-stack__more {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--fill-strong);
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: 800;
+}

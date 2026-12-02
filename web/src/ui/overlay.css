@@ -1,0 +1,13 @@
+/* Shared overlay pieces (scrim, material) used by Sheet and Dialog. */
+.ui-overlay-scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.ui-overlay-scrim[data-state='open'] {
+  opacity: 1;
+}
