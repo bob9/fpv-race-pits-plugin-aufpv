@@ -13,7 +13,5 @@ jobs:
         with: { go-version: "1.24" }
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
-      # The registry's check at the commit that knows protocol 1.2's sign-in sites, history sources and slots
-      # (bob9/fpv-race-pits-plugins#2); back to @main once that is merged.
-      - uses: bob9/fpv-race-pits-plugins@4b387e69c7c47e6204e6238567cf3d665a8d5d7c
+      - uses: bob9/fpv-race-pits-plugins@main
         with: { path: . }
