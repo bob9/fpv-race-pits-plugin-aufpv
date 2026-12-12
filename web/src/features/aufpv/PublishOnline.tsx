@@ -378,6 +378,7 @@ function SyncCard({ platform }: { platform: Platform }) {
         <Stat label={t('Failed')} value={sum.failed} size="sm" tone={sum.failed ? 'negative' : 'neutral'} />
         <Stat label={t('Last sync')} value={platform.status.lastSyncAt ? ago(platform.status.lastSyncAt, now) : '—'} size="sm" />
       </StatGroup>
+      {platform.videoLinks?.summary ? <p className="aufpv-muted aufpv-small">▶ {platform.videoLinks.summary}</p> : null}
       <div className="aufpv-toggles">
         <Switch
           label={t('Publish automatically')}

@@ -82,6 +82,7 @@ type Options struct {
 	RemoteEvery     time.Duration // remote-control status report interval (default 10s)
 	BracketPoll     time.Duration // how often synced brackets read AUFPV's changes (default 5s)
 	ClipEvery       time.Duration // how often the open event's Up Now clips are checked (default 1m)
+	WatchRetry      time.Duration // video links AUFPV can't take yet try again after this (default 5m; watchlinks.go)
 	Hostname        func() string // the computer name shown on AUFPV
 	// SiteControl carries out the website's race control commands and relays (nil: one of its own).
 	SiteControl *sitecontrol.Service
@@ -130,6 +131,9 @@ func (o *Options) defaults() {
 	}
 	if o.ClipEvery == 0 {
 		o.ClipEvery = time.Minute
+	}
+	if o.WatchRetry == 0 {
+		o.WatchRetry = 5 * time.Minute
 	}
 	if o.Hostname == nil {
 		o.Hostname = func() string {
@@ -200,6 +204,9 @@ type QueueItem struct {
 	Unchanged     bool            `json:"unchanged,omitempty"` // AUFPV already had it (204)
 	Description   string          `json:"description,omitempty"`
 	Payload       json.RawMessage `json:"payload,omitempty"` // ack results; never sent to clients
+	// Waiting: a pending item AUFPV can't take yet, not a connection problem: "aufpv" (the site is older than this
+	// plugin) or "meeting" (the meeting's results aren't there yet). It isn't counted as waiting to send.
+	Waiting string `json:"waiting,omitempty"`
 }
 
 // view drops internal fields.
@@ -251,6 +258,7 @@ type Service struct {
 	logins         map[string]pendingLogin
 	dirty          map[core.ID]string
 	bracketDirty   map[core.ID]core.ID // bracket id → its event (bracketpush.go)
+	watch          watchState          // the meetings' video links (watchlinks.go)
 	detailsDirty   map[core.ID]bool    // events whose details changed here (eventdetails.go)
 	detailsTimer   clock.Timer
 	bracketImports map[core.ID][]BracketImport
@@ -461,6 +469,8 @@ type Platform struct {
 	// Connected is the club a sign-in just connected (the claim's answer only): it may not be the live club
 	// when the open event belongs to another one.
 	Connected *Account `json:"connected,omitempty"`
+	// VideoLinks is the open event's ▶ Watch links on AUFPV (watchlinks.go); nil when it has none.
+	VideoLinks *WatchLinksStatus `json:"videoLinks,omitempty"`
 }
 
 // settingsSchema is the settings form, its titles in lang.
@@ -527,6 +537,9 @@ func (s *Service) Platform(ctx context.Context) (Platform, error) {
 	}
 	waiting, failed, sending := 0, 0, false
 	for _, it := range items {
+		if it.Status == StatusPending && it.Waiting != "" {
+			continue // AUFPV can't take it yet (video links): not waiting on this laptop's connection
+		}
 		switch it.Status {
 		case StatusPending:
 			waiting++
@@ -608,6 +621,13 @@ func (s *Service) Platform(ctx context.Context) (Platform, error) {
 		p.Account = &Account{DisplayName: st.Credential.ComputerName, ClubName: st.Credential.ClubName, SiteURL: &site, LinkedAt: st.LinkedAt}
 	}
 	p.Status = status
+	if st.linked() {
+		if a, err := store.GetActiveEvent(ctx, s.d.Store); err == nil && a.EventID != core.NilID {
+			if vl := s.WatchLinksStatus(ctx, a.EventID); vl.State != "" {
+				p.VideoLinks = &vl
+			}
+		}
+	}
 	return p, nil
 }
 
@@ -905,6 +925,8 @@ func (s *Service) describe(ctx context.Context, it QueueItem) string {
 		return "Meeting setup · " + name
 	case KindEventDetails:
 		return "Event details · " + name
+	case KindWatchLinks:
+		return "Video links · " + name
 	case KindBracket:
 		if it.RaceID != nil && s.Brackets != nil {
 			if id, err := parseID(*it.RaceID); err == nil {
@@ -932,6 +954,8 @@ func describeIn(lang, kind, en string) string {
 		return i18n.T(lang, "Meeting setup · {event}", "event", strings.TrimPrefix(en, "Meeting setup · "))
 	case KindEventDetails:
 		return i18n.T(lang, "Event details · {event}", "event", strings.TrimPrefix(en, "Event details · "))
+	case KindWatchLinks:
+		return i18n.T(lang, "Video links · {event}", "event", strings.TrimPrefix(en, "Video links · "))
 	default:
 		if name, ok := strings.CutPrefix(en, "Meeting · "); ok {
 			return i18n.T(lang, "Meeting · {event}", "event", name)
@@ -1062,6 +1086,9 @@ func (s *Service) Flush(ctx context.Context) {
 				if wakeAt.IsZero() || it.NextAttemptAt.Before(wakeAt) {
 					wakeAt = *it.NextAttemptAt
 				}
+				if it.Kind == KindWatchLinks {
+					continue // video links never hold the meeting's results back (they wait for them, not the reverse)
+				}
 				break // keep order: nothing after a backing-off item goes first
 			}
 			next = &it
@@ -1145,7 +1172,7 @@ func (s *Service) send(ctx context.Context, it QueueItem) bool {
 			}
 		}
 	}
-	if it.Kind != KindAck && it.Kind != KindBracket && it.Kind != KindEventDetails && it.EventID != nil { // brackets and event details go up from here either way
+	if it.Kind != KindAck && it.Kind != KindBracket && it.Kind != KindEventDetails && it.Kind != KindWatchLinks && it.EventID != nil { // brackets, event details and video links go up from here either way
 		if ev, perr := parseID(*it.EventID); perr == nil && s.WebsitePushes(ctx, ev) {
 			// Queued before the website took this meeting over: never posted twice.
 			now := s.now()
@@ -1167,6 +1194,7 @@ func (s *Service) send(ctx context.Context, it QueueItem) bool {
 
 	var size int64
 	var res IngestResult
+	var sentRaces []string // the heats a results push carried (watchlinks.go)
 	sctx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
 	switch it.Kind {
@@ -1183,6 +1211,10 @@ func (s *Service) send(ctx context.Context, it QueueItem) bool {
 	case KindEventDetails:
 		var nothing bool
 		size, nothing, err = s.sendEventDetails(sctx, c, it)
+		res.Unchanged = nothing
+	case KindWatchLinks:
+		var nothing bool
+		size, nothing, err = s.sendWatchLinks(sctx, c, it)
 		res.Unchanged = nothing
 	case KindBracket:
 		if it.RaceID != nil {
@@ -1211,6 +1243,9 @@ func (s *Service) send(ctx context.Context, it QueueItem) bool {
 				}
 				s.lastSig[ev] = snap.RunningSignature()
 				s.mu.Unlock()
+				for _, r := range snap.Races {
+					sentRaces = append(sentRaces, r.ID)
+				}
 			}
 		}
 	}
@@ -1223,7 +1258,7 @@ func (s *Service) send(ctx context.Context, it QueueItem) bool {
 		}
 		_, _ = s.queue.Update(ctx, it.ID, func(q *QueueItem) error {
 			q.Status, q.SentAt, q.UpdatedAt, q.LastError, q.NextAttemptAt, q.SizeBytes = StatusSent, &now, now, nil, nil, size
-			q.Unchanged = res.Unchanged
+			q.Unchanged, q.Waiting = res.Unchanged, ""
 			return nil
 		})
 		_, _ = s.update(ctx, func(st *linkState) error {
@@ -1233,6 +1268,9 @@ func (s *Service) send(ctx context.Context, it QueueItem) bool {
 			}
 			return nil
 		})
+		if it.Kind == KindSnapshot || it.Kind == KindPartial || it.Kind == KindResults {
+			s.resultsWentUp(ctx, it, sentRaces) // the meeting (and these heats) are on AUFPV now: video links waiting for them go
+		}
 		return true
 	}
 	msg := err.Error()
@@ -1240,7 +1278,18 @@ func (s *Service) send(ctx context.Context, it QueueItem) bool {
 		msg = i18n.Mark("The event no longer exists.")
 	}
 	var sce *setupConflictErr
+	var notYet *WatchLinksNotYet
 	switch {
+	case errors.As(err, &notYet):
+		// AUFPV can't take the video links yet (an older site, or the meeting isn't there yet): not a connection
+		// problem, and nothing else waits for it. Tried again later, or as soon as the meeting's results go up.
+		next := now.Add(s.opt.WatchRetry)
+		_, _ = s.queue.Update(ctx, it.ID, func(q *QueueItem) error {
+			q.Status, q.LastError, q.UpdatedAt, q.NextAttemptAt, q.SizeBytes, q.Waiting = StatusPending, &msg, now, &next, size, notYet.Reason
+			return nil
+		})
+		s.scheduleWake(next.Sub(now))
+		s.publishStatus(ctx)
 	case errors.As(err, &sce):
 		// Waits for the director (keep mine / use AUFPV's); not a connection problem.
 		_, _ = s.queue.Update(ctx, it.ID, func(q *QueueItem) error {
@@ -1327,6 +1376,10 @@ func watched(topic string) bool {
 
 // Observe records a bus change for the debounced push.
 func (s *Service) Observe(ctx context.Context, m bus.Message) {
+	if m.Topic == streamStatusTopic {
+		s.observeStream(ctx, m) // the broadcast went live or ended: the meeting's video links (watchlinks.go)
+		return
+	}
 	if !watched(m.Topic) {
 		return
 	}
@@ -1366,6 +1419,9 @@ func (s *Service) Observe(ctx context.Context, m bus.Message) {
 	}
 	if !st.AutoPush {
 		return
+	}
+	if watchTopic(m.Topic) {
+		s.observeWatch(ctx, ev) // a heat's video link may have moved (watchlinks.go)
 	}
 	if !s.shouldPush(ctx, ev) {
 		return
@@ -1411,7 +1467,8 @@ func (s *Service) flushDirty(ctx context.Context) {
 	dirty := s.dirty
 	setup := s.setupDirty
 	brk := s.bracketDirty
-	s.dirty, s.setupDirty, s.bracketDirty = map[core.ID]string{}, map[core.ID]bool{}, map[core.ID]core.ID{}
+	watch := s.watch.dirty
+	s.dirty, s.setupDirty, s.bracketDirty, s.watch.dirty = map[core.ID]string{}, map[core.ID]bool{}, map[core.ID]core.ID{}, nil
 	s.debounce = nil
 	s.mu.Unlock()
 	for ev := range setup {
@@ -1425,6 +1482,11 @@ func (s *Service) flushDirty(ctx context.Context) {
 	for ev, kind := range dirty {
 		if _, err := s.Enqueue(ctx, kind, ev, core.NilID, nil); err != nil {
 			s.log.Warn("aufpv: queue push", "err", err)
+		}
+	}
+	for ev := range watch { // after the results: the heats they link are on AUFPV first
+		if _, err := s.Enqueue(ctx, KindWatchLinks, ev, core.NilID, nil); err != nil {
+			s.log.Warn("aufpv: queue video links", "err", err)
 		}
 	}
 }
@@ -1454,7 +1516,7 @@ func (s *Service) Start(ctx context.Context) {
 	s.mu.Lock()
 	s.ctx, s.stop = ctx, stop
 	s.mu.Unlock()
-	sub := s.d.Bus.Subscribe(4096, watched)
+	sub := s.d.Bus.Subscribe(4096, func(topic string) bool { return watched(topic) || topic == streamStatusTopic })
 	go func() {
 		defer sub.Close()
 		for {

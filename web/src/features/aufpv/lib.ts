@@ -89,6 +89,7 @@ const KIND_LABEL: Record<SyncQueueItem['kind'], string> = {
   clip: msg('Clip'),
   'lap-correction-ack': msg('Lap correction reply'),
   'meeting-setup': msg('Meeting setup'),
+  'watch-links': msg('Video links'),
 };
 export function kindLabel(k: SyncQueueItem['kind']): string {
   const label = KIND_LABEL[k];
@@ -105,6 +106,7 @@ export function queueBadge(it: SyncQueueItem): { label: string; tone: Tone } {
     case 'failed':
       return { label: t('Failed'), tone: 'danger' };
     default:
+      if (it.waiting) return { label: t('Later'), tone: 'neutral' }; // AUFPV can't take it yet: not a problem here
       return it.lastError ? { label: t('Retrying'), tone: 'warning' } : { label: t('Waiting'), tone: 'neutral' };
   }
 }
@@ -122,6 +124,7 @@ export interface QueueSummary {
 export function summarizeQueue(items: readonly SyncQueueItem[]): QueueSummary {
   const out: QueueSummary = { waiting: 0, failed: 0, sent: 0 };
   for (const it of items) {
+    if (it.status === 'pending' && it.waiting) continue; // video links AUFPV can't take yet: nothing is held up here
     if (it.status === 'pending' || it.status === 'sending') {
       out.waiting++;
       if (it.nextAttemptAt && (!out.nextRetryAt || it.nextAttemptAt < out.nextRetryAt)) out.nextRetryAt = it.nextAttemptAt;

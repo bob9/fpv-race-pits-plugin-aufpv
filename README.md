@@ -33,6 +33,29 @@ state in its plugin storage, and talks to AUFPV itself. Its screens are pages th
 | `fakeaufpv/` | a stand-in for AUFPV, for tests and the app's demo |
 | `web/`, `ui/` | the plugin's pages: sources, and the built pages the app shows |
 
+### Video links
+
+fpv-race-pits streams the race day to YouTube and places every heat in the video: off-air gaps, the operator's
+nudges and anchors, and reruns are all accounted for. So the laptop has the right ▶ Watch link for each heat, both
+while the heat is on air and afterwards. The plugin sends the whole set to AUFPV (`POST /dronedash/v2/watch-links`):
+the meeting's broadcast with the time it went live, and each heat's link with where the heat starts in the video. It
+sends the set again whenever any of it changes:
+
+- a heat starts or ends;
+- the operator nudges or anchors a heat;
+- a heat's own video finishes uploading;
+- the broadcast goes live or ends.
+
+The set is idempotent, never a delta. An unchanged set isn't sent again, and a missed send is made good by the next
+one. Only YouTube links go; a local recording doesn't. AUFPV keeps any link a person set on the website, and the
+laptop's links fill the rest. The links go from the laptop even when the club website posts the meeting's results.
+
+AUFPV may not take the set yet. An AUFPV site older than video links answers 404, and so does one that doesn't have
+the meeting's results yet (`unknown-meeting`). Neither is a connection problem. The set waits in the queue, marked
+as waiting, and doesn't hold anything else back or count as unsent work. It goes again after five minutes, or as
+soon as the meeting's results have gone up. Heats AUFPV didn't have yet are sent again once a results push carries
+them. Settings shows the state in one line under Sync (`GET /events/{eventId}/aufpv/watch-links` has the same).
+
 ## Build and test
 
 ```sh

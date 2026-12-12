@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0
+
+- **▶ Watch links on AUFPV:** every heat's YouTube link, placed in the video by the app, goes to the club's AUFPV
+  page, along with the meeting's stream. The links work while the heat is on air and afterwards.
+  - The links go again whenever they change: a heat starts or ends, the operator nudges or anchors a heat, a heat
+    video finishes uploading, or the broadcast goes live or ends.
+  - AUFPV keeps any link a person set on the website.
+  - The links go from the laptop even when the club website posts the meeting's results.
+  - Settings shows how the links stand, in one line under Sync.
+- Needs an AUFPV site with video links (`POST /dronedash/v2/watch-links`). On an older site the links wait without
+  holding anything else up, and go once the site has them.
+- Needs fpv-race-pits 2.0.0-beta.223 or later.
+
 ## 1.0.0
 
 - AUFPV as its own plugin: everything the AUFPV integration built into fpv-race-pits did, installed from the plugin

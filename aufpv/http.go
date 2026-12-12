@@ -69,6 +69,15 @@ func Mount(d deps.Deps, s *Service) {
 		httpx.JSON(w, http.StatusOK, out)
 		return nil
 	})))
+	// An event's ▶ Watch links on AUFPV, for its status line (watchlinks.go).
+	r.Handle("GET /events/{eventId}/aufpv/watch-links", httpx.H(inRequestLanguage(func(w http.ResponseWriter, req *http.Request) error {
+		id, err := httpx.PathID(req, "eventId")
+		if err != nil {
+			return err
+		}
+		httpx.JSON(w, http.StatusOK, s.WatchLinksStatus(req.Context(), id))
+		return nil
+	})))
 	r.Handle("GET /platforms/{platformId}/remote-control", h.g(func(w http.ResponseWriter, req *http.Request) error {
 		if err := platformID(req); err != nil {
 			return err

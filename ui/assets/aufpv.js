@@ -16697,7 +16697,8 @@ var __privateWrapper = (obj, member, setter, getter) => ({
     media: msg("Media"),
     clip: msg("Clip"),
     "lap-correction-ack": msg("Lap correction reply"),
-    "meeting-setup": msg("Meeting setup")
+    "meeting-setup": msg("Meeting setup"),
+    "watch-links": msg("Video links")
   };
   function kindLabel(k) {
     const label = KIND_LABEL[k];
@@ -16712,12 +16713,14 @@ var __privateWrapper = (obj, member, setter, getter) => ({
       case "failed":
         return { label: t("Failed"), tone: "danger" };
       default:
+        if (it.waiting) return { label: t("Later"), tone: "neutral" };
         return it.lastError ? { label: t("Retrying"), tone: "warning" } : { label: t("Waiting"), tone: "neutral" };
     }
   }
   function summarizeQueue(items) {
     const out = { waiting: 0, failed: 0, sent: 0 };
     for (const it of items) {
+      if (it.status === "pending" && it.waiting) continue;
       if (it.status === "pending" || it.status === "sending") {
         out.waiting++;
         if (it.nextAttemptAt && (!out.nextRetryAt || it.nextAttemptAt < out.nextRetryAt)) out.nextRetryAt = it.nextAttemptAt;
@@ -17601,6 +17604,10 @@ var __privateWrapper = (obj, member, setter, getter) => ({
         /* @__PURE__ */ jsxRuntimeExports.jsx(Stat, { label: t("Failed"), value: sum.failed, size: "sm", tone: sum.failed ? "negative" : "neutral" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Stat, { label: t("Last sync"), value: platform.status.lastSyncAt ? ago(platform.status.lastSyncAt, now) : "—", size: "sm" })
       ] }),
+      platform.videoLinks?.summary ? /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "aufpv-muted aufpv-small", children: [
+        "▶ ",
+        platform.videoLinks.summary
+      ] }) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "aufpv-toggles", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           Switch,

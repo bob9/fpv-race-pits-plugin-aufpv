@@ -47,6 +47,13 @@ describe('aufpv helpers', () => {
     expect(queueBadge(item({ lastError: 'x' }))).toEqual({ label: 'Retrying', tone: 'warning' });
     expect(queueBadge(item({ status: 'sent', unchanged: true })).label).toBe('Up to date');
   });
+  it("doesn't count video links AUFPV can't take yet as waiting to send", () => {
+    const parked = item({ id: 'v', kind: 'watch-links', status: 'pending', nextAttemptAt: at(-60), lastError: 'not yet', waiting: 'aufpv' });
+    const s = summarizeQueue([parked, item({ id: 'a', status: 'pending' })]);
+    expect(s).toMatchObject({ waiting: 1, failed: 0 });
+    expect(s.nextRetryAt).toBeUndefined();
+    expect(queueBadge(parked)).toEqual({ label: 'Later', tone: 'neutral' });
+  });
   it('describes lap corrections', () => {
     const c = { summary: '', invalidate: ['d1', 'd2'], add: [{ anchorDetectionId: 'x' }] } as unknown as Parameters<typeof correctionSummary>[0];
     expect(correctionSummary(c)).toBe('Remove 2 false crossings and add 1 missed lap');

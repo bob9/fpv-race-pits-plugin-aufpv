@@ -78,6 +78,8 @@ type Server struct {
 	NoWhoAmI bool
 	// RefuseBrackets makes bracket pushes fail with this reason (tests).
 	RefuseBrackets string
+	// NoWatchLinks makes POST /dronedash/v2/watch-links answer 404 (an AUFPV from before video links; SetNoWatchLinks).
+	NoWatchLinks bool
 	// OAuth is AUFPV's sign-in (OAuth 2.1 with PKCE): its access tokens are taken wherever a
 	// laptop key is, for the token's club on that club's own address (another club's: 403 wrong_site).
 	OAuth *fakeauth.Server
@@ -118,6 +120,7 @@ type Server struct {
 	goggles     *elrsState
 	remote      remoteState
 	brk         *bracketState
+	watchLinks  []WatchLinkPush
 
 	srv *http.Server
 	ln  net.Listener
@@ -217,7 +220,7 @@ func (s *Server) Corrections() []Correction {
 // ServeHTTP routes the AUFPV endpoints.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	if s.serveELRS(w, r) || s.serveRemote(w, r) || s.serveBrackets(w, r) {
+	if s.serveELRS(w, r) || s.serveRemote(w, r) || s.serveBrackets(w, r) || s.serveWatchLinks(w, r) {
 		return
 	}
 	switch {

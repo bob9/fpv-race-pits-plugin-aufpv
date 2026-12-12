@@ -33,7 +33,8 @@ import (
 
 // topics are the app's events the AUFPV code listens to (aufpv.watched, members.go, race control from websites).
 var topics = []string{"race.*", "heat.*", "standings.*", "bracket.*", "event.*", "registration.*", "pilot.*", "round", "round.*",
-	"rounds.*", "results", "results.*", "result.*", "account.status", sitecontrol.ChangedTopic}
+	"rounds.*", "results", "results.*", "result.*", "account.status", sitecontrol.ChangedTopic,
+	"stream.status"} // the broadcast going live or ending: the meeting's video links (aufpv/watchlinks.go)
 
 func main() {
 	p := fpvracepits.New()

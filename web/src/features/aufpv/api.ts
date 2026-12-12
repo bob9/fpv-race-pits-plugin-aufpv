@@ -34,8 +34,20 @@ export interface Platform {
   websitePushes?: boolean;
   /** How many AUFPV clubs this laptop is connected to. */
   clubs?: number;
+  /** The open event's ▶ Watch links on AUFPV (absent: it has none to send). */
+  videoLinks?: VideoLinksStatus;
   /** The club a sign-in just connected (the claim's answer only): not live when the open event belongs to another club. */
   connected?: { displayName: string; clubName: string; siteUrl: string | null; linkedAt?: string } | null;
+}
+
+/** How an event's ▶ Watch links stand on AUFPV: the whole set goes up whenever a link changes. */
+export interface VideoLinksStatus {
+  eventId: string;
+  state: '' | 'sent' | 'sending' | 'waiting';
+  summary?: string;
+  sentAt?: string;
+  heats: number;
+  kept: number;
 }
 
 /** A club this laptop has an AUFPV key for. The live one gets results, remote control, lap corrections and brackets. */
@@ -70,7 +82,7 @@ export type QueueStatus = 'pending' | 'sending' | 'failed' | 'sent';
 
 export interface SyncQueueItem {
   id: string;
-  kind: 'snapshot' | 'partial' | 'results' | 'media' | 'clip' | 'lap-correction-ack' | 'meeting-setup';
+  kind: 'snapshot' | 'partial' | 'results' | 'media' | 'clip' | 'lap-correction-ack' | 'meeting-setup' | 'watch-links';
   eventId: string | null;
   raceId: string | null;
   createdAt: string;
@@ -83,6 +95,8 @@ export interface SyncQueueItem {
   sentAt?: string;
   unchanged?: boolean;
   description?: string;
+  /** Video links AUFPV can't take yet: "aufpv" (the site is older than this plugin) or "meeting" (its results aren't there yet). Not a connection problem. */
+  waiting?: 'aufpv' | 'meeting';
 }
 
 export interface LapCorrectionAdd {
