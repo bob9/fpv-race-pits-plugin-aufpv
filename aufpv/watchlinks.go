@@ -174,6 +174,33 @@ func (s *Service) observeWatch(ctx context.Context, ev core.ID) {
 	s.mu.Unlock()
 }
 
+// CatchUpWatch puts every AUFPV event's ▶ Watch links up once when the plugin starts (an update or a restart), so
+// meetings streamed before their links went to AUFPV get them too: the open event and every event linked to AUFPV.
+// A set AUFPV already has isn't sent again (watchSent), and an event with no links says nothing.
+func (s *Service) CatchUpWatch(ctx context.Context) {
+	st, err := s.load(ctx)
+	if err != nil || !st.linked() || !st.Enabled || !st.AutoPush {
+		return
+	}
+	evs := map[core.ID]bool{}
+	if a, err := store.GetActiveEvent(ctx, s.d.Store); err == nil && a.EventID != core.NilID {
+		evs[a.EventID] = true
+	}
+	if links, err := s.links.List(ctx, ""); err == nil {
+		for _, l := range links {
+			if l.PlatformID != PlatformID {
+				continue
+			}
+			if ev, err := parseID(l.EventID); err == nil && ev != core.NilID {
+				evs[ev] = true
+			}
+		}
+	}
+	for ev := range evs {
+		s.observeWatch(ctx, ev)
+	}
+}
+
 // observeStream follows the broadcast's status: going live, ending or failing changes the meeting's stream (and
 // the links stamped while it ran). The open event's links go up.
 func (s *Service) observeStream(ctx context.Context, m bus.Message) {

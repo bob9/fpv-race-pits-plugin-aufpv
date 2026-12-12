@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- **▶ Watch links for meetings streamed before 1.1.0:** when the plugin starts (an update or a restart), every
+  meeting linked to AUFPV sends its links once, so heats raced and streamed before the links went to AUFPV get them
+  too. A set AUFPV already has isn't sent again.
+- Needs fpv-race-pits 2.0.0-beta.223 or later.
+
 ## 1.1.0
 
 - **▶ Watch links on AUFPV:** every heat's YouTube link, placed in the video by the app, goes to the club's AUFPV

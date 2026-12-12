@@ -444,3 +444,47 @@ func TestWatchLinksGoUpWhenTheWebsitePostsResults(t *testing.T) {
 		t.Fatalf("video links with the website posting results: %+v", pushes)
 	}
 }
+
+// TestWatchLinksCatchUpOnStart: when the plugin starts (an update or a restart), a meeting streamed before its links
+// went to AUFPV gets them, without any heat changing; starting again sends nothing new.
+func TestWatchLinksCatchUpOnStart(t *testing.T) {
+	r := newRig(t)
+	past, races := r.event("December Night", 2)
+	r.link(past, races[0], "decembernt1", 7_411_035)
+	r.link(past, races[1], "decembernt1", 7_914_980)
+	if _, err := r.s.SetEventLink(r.ctx, past, aufpv.EventLink{PlatformID: aufpv.PlatformID, AutoPush: true}); err != nil {
+		t.Fatal(err)
+	}
+	// Its results are on AUFPV already (raced and published before the links went there).
+	snap, err := aufpv.BuildSnapshot(r.ctx, aufpv.SnapshotInput{Store: store.New(r.h)}, past)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gz, _, hash, err := aufpv.EncodeSnapshot(snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (&aufpv.Client{Base: r.f.URL, Token: "ddi_watch_test"}).Ingest(r.ctx, gz, hash); err != nil {
+		t.Fatal(err)
+	}
+	r.event("Today", 1) // another event is open now, with no links
+	if n := len(r.f.WatchLinks()); n != 0 {
+		t.Fatalf("links went before the plugin started: %d", n)
+	}
+
+	r.s.CatchUpWatch(r.ctx)
+	r.clk.Advance(2 * time.Second)
+	r.s.Flush(r.ctx)
+	pushes := r.f.WatchLinks()
+	if len(pushes) != 1 || pushes[0].Event != past.String() || len(pushes[0].Heats) != 2 || pushes[0].Answer.Linked != 2 {
+		t.Fatalf("the past meeting's links on start: %+v", pushes)
+	}
+
+	// Started again: AUFPV has this set, so nothing goes.
+	r.s.CatchUpWatch(r.ctx)
+	r.clk.Advance(2 * time.Second)
+	r.s.Flush(r.ctx)
+	if n := len(r.f.WatchLinks()); n != 1 {
+		t.Fatalf("an unchanged set went again on the next start: %d pushes", n)
+	}
+}

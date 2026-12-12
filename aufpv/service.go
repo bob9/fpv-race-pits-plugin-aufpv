@@ -1538,6 +1538,7 @@ func (s *Service) Start(ctx context.Context) {
 			}
 		}
 	}()
+	go s.CatchUpWatch(ctx) // links of meetings streamed before they went to AUFPV (watchlinks.go)
 	go s.pollLoop(ctx)
 	go s.setupPollLoop(ctx)
 	go s.remoteStatusLoop(ctx)
