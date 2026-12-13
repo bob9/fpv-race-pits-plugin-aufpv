@@ -243,7 +243,27 @@ type importer struct{ h frp.Host }
 func (i importer) Stage(ctx context.Context, eventID core.ID, in imports.Staged) (imports.Preview, error) {
 	var pv imports.Preview
 	err := i.h.API(ctx, "POST", "/events/"+eventID.String()+"/imports/staged", in, &pv)
+	if err != nil && stripMultiGPIDs(&in) {
+		// fpv-race-pits before 2.0.0-beta.309 refuses the MultiGP pilot IDs (an unknown field): the pilots still come in.
+		pv = imports.Preview{}
+		err = i.h.API(ctx, "POST", "/events/"+eventID.String()+"/imports/staged", in, &pv)
+	}
 	return pv, err
+}
+
+// stripMultiGPIDs takes the MultiGP pilot IDs out of a staged import (true: there were some).
+func stripMultiGPIDs(in *imports.Staged) bool {
+	had := false
+	pilots := make([]imports.StagedPilot, len(in.Pilots))
+	for k, p := range in.Pilots {
+		had = had || p.MultiGPPilotID != ""
+		p.MultiGPPilotID = ""
+		pilots[k] = p
+	}
+	if had {
+		in.Pilots = pilots
+	}
+	return had
 }
 
 func (i importer) CommitStaged(ctx context.Context, id core.ID, b imports.CommitBody) (imports.Preview, error) {

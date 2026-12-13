@@ -169,6 +169,9 @@ func (s *Service) ParsePilotPack(ctx context.Context, eventID core.ID, data []by
 				}
 				r := rs.get(cs)
 				r.FirstName, r.LastName = col(row, h, "first name", "firstname", "first"), col(row, h, "last name", "lastname", "last")
+				if id := strings.TrimPrefix(col(row, h, "multigp pilot id", "multigp id", "multigp"), "#"); isMultiGPID(id) {
+					r.MultiGPPilotID = id
+				}
 			}
 		}
 	}

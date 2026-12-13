@@ -40,6 +40,24 @@ type applied struct {
 	VideoSystem   string `json:"videoSystem,omitempty"`
 	Channel       string `json:"channel,omitempty"`
 	GogglesDirect *bool  `json:"gogglesDirect,omitempty"`
+	MultiGPID     string `json:"multigpId,omitempty"`
+}
+
+// MultiGPLinkKey is the pilot link holding a pilot's MultiGP pilot ID (the app registers them in the club's MultiGP
+// race with it, and sends their results).
+const MultiGPLinkKey = "multigp"
+
+// isMultiGPID: a MultiGP pilot ID is digits.
+func isMultiGPID(s string) bool {
+	if s == "" || len(s) > 12 {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // memberRecord is one AUFPV person on this laptop (collection "aufpv-members", doc "u<pilot id>").
@@ -290,6 +308,9 @@ func (s *Service) applyMember(ctx context.Context, club string, m Member, out *M
 	want := applied{FirstName: strings.TrimSpace(m.FirstName), LastName: strings.TrimSpace(m.LastName), Channel: strings.ToUpper(strings.TrimSpace(m.Channel))}
 	gd := m.GogglesDirect
 	want.GogglesDirect = &gd
+	if id := strings.TrimSpace(m.MultiGPPilotID); isMultiGPID(id) {
+		want.MultiGPID = id
+	}
 	pid, ok := s.AppPilotFor(ctx, aid)
 	if !ok {
 		// A pilot made before this laptop signed in, with the same callsign and no AUFPV person yet: that's them.
@@ -306,6 +327,9 @@ func (s *Service) applyMember(ctx context.Context, club string, m Member, out *M
 	if !ok {
 		np := dto.Pilot{Name: callsign, FirstName: want.FirstName, LastName: want.LastName, TimingSensitivityPercent: 100}
 		np.Links = map[string]string{PilotLinkKey: aid}
+		if want.MultiGPID != "" {
+			np.Links[MultiGPLinkKey] = want.MultiGPID
+		}
 		if vs := videoSystemOf(m.VideoSystem, ""); vs != "" {
 			np.VideoSystem, want.VideoSystem = vs, vs
 		}
@@ -353,6 +377,12 @@ func (s *Service) applyMember(ctx context.Context, club string, m Member, out *M
 		}
 		if p.Links[PilotLinkKey] != aid {
 			patch.Links, changed = map[string]string{PilotLinkKey: aid}, true
+		}
+		if take(strings.TrimSpace(p.Links[MultiGPLinkKey]), rec.Applied.MultiGPID, want.MultiGPID) {
+			if patch.Links == nil {
+				patch.Links = map[string]string{}
+			}
+			patch.Links[MultiGPLinkKey], changed = want.MultiGPID, true
 		}
 		if changed {
 			if _, err := s.Pilots.Update(ctx, pid, patch); err != nil {

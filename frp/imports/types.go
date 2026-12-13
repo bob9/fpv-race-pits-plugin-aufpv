@@ -212,6 +212,9 @@ type StagedPilot struct {
 	VTXCheck    *bool   `json:"vtxCheck,omitempty"`
 	// Group labels the pilot's heat in the preview ("Heat 2 · R3").
 	Group *string `json:"group,omitempty"`
+	// MultiGPPilotID is the pilot's MultiGP pilot ID (fpv-race-pits 2.0.0-beta.309 and later save it on a pilot that has
+	// none; an older app refuses the field, so it's sent again without).
+	MultiGPPilotID string `json:"multigpPilotId,omitempty"`
 }
 
 // StagedGroupPilot is a pilot's seat in a staged group.

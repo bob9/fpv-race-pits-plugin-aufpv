@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+- **MultiGP pilot IDs from AUFPV:** club members and the pilots in AUFPV's pilot pack bring the MultiGP pilot ID from
+  their AUFPV profile to their pilot in the app, so the app can register them in the club's MultiGP race and send
+  their results. A MultiGP pilot ID already set on the laptop is kept; one AUFPV set follows AUFPV.
+- Needs an AUFPV site that sends MultiGP pilot IDs (members feed `multigp_pilot_id`, pilot pack `MultiGP Pilot ID`
+  column). With an older site nothing changes.
+- The pilot pack's IDs need fpv-race-pits 2.0.0-beta.309 or later; an older app imports the pilots without them.
+  Still needs fpv-race-pits 2.0.0-beta.223 or later.
+
 ## 1.1.1
 
 - **▶ Watch links for meetings streamed before 1.1.0:** when the plugin starts (an update or a restart), every

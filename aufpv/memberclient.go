@@ -47,6 +47,8 @@ type Member struct {
 	// Commentary is null when the pilot opted out ("Leave me out of commentary"): just call them by name.
 	Commentary json.RawMessage `json:"commentary"`
 	UpdatedAt  string          `json:"updated_at"`
+	// MultiGPPilotID is the pilot's MultiGP pilot ID from their AUFPV profile ("" = none, or an older AUFPV site).
+	MultiGPPilotID string `json:"multigp_pilot_id"`
 }
 
 // MembersPage is GET /dronedash/v2/members.
