@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "au.org.aufpv.platform",
   "name": "AUFPV platform",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "fpv-race-pits",
   "description": "Sign in with AUFPV, sync a meeting set up on AUFPV (pilots, classes, rounds and heats) into an event and keep it in step, publish results and laps to your club page, take lap corrections, and use every AUFPV OBS overlay as a stream scene.",
   "homepage": "https://aufpv.org.au",

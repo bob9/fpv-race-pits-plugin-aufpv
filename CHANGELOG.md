@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- **MultiGP pilot IDs for every member:** after updating, each club's next members refresh pulls every member once,
+  not only the ones whose AUFPV profile changed since the last refresh, so members who already had a MultiGP pilot ID
+  on AUFPV get it in the app too. 1.2.0 only brought the IDs of members who changed their profile afterwards.
+
 ## 1.2.0
 
 - **MultiGP pilot IDs from AUFPV:** club members and the pilots in AUFPV's pilot pack bring the MultiGP pilot ID from

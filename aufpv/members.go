@@ -132,6 +132,22 @@ func (s *Service) memberPhoto(ctx context.Context, pilot core.ID, callsign, phot
 type memberCursor struct {
 	Since        string `json:"since"`
 	ChangesSince string `json:"changesSince,omitempty"`
+	// Feed is the memberFeedVersion the members pull was made with (0 = before versions).
+	Feed int `json:"feed,omitempty"`
+}
+
+// memberFeedVersion is what each member brings. It goes up when members bring something new, so each club's next
+// members pull is a full one: the feed is incremental (?since=), and members whose AUFPV profile hasn't changed since
+// would never bring it. 2 = MultiGP pilot IDs.
+const memberFeedVersion = 2
+
+// pullSince is where a club's next members pull starts: from the last pull, or from the start when the last was made
+// by a version that read less of each member.
+func (c memberCursor) pullSince() string {
+	if c.Feed < memberFeedVersion {
+		return ""
+	}
+	return c.Since
 }
 
 // MembersResult is one refresh.
@@ -233,7 +249,7 @@ func (s *Service) RefreshMembers(ctx context.Context) (MembersResult, error) {
 func (s *Service) refreshClubMembers(ctx context.Context, cred Credential, out *MembersResult) error {
 	club := clubIDOf(cred.BaseURL)
 	cur, _ := s.memberCursors.Get(ctx, club)
-	page, err := s.clientFor(cred).Members(ctx, cur.Since)
+	page, err := s.clientFor(cred).Members(ctx, cur.pullSince())
 	if err != nil {
 		if signInRequired(err) || IsUnauthorized(err) {
 			return nil // no permission to see the members (View Members): nothing to bring in
@@ -249,7 +265,7 @@ func (s *Service) refreshClubMembers(ctx context.Context, cred Credential, out *
 		s.dropFormerMembers(ctx, club, page.PilotIDs, out)
 	}
 	if page.AsOf != "" {
-		cur.Since = page.AsOf
+		cur.Since, cur.Feed = page.AsOf, memberFeedVersion
 		if cur.ChangesSince == "" {
 			cur.ChangesSince = page.AsOf
 		}
