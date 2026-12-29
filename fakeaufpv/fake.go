@@ -121,6 +121,7 @@ type Server struct {
 	remote      remoteState
 	brk         *bracketState
 	watchLinks  []WatchLinkPush
+	site        *ClubSite // the club's public website (clubtheme.go)
 
 	srv *http.Server
 	ln  net.Listener
@@ -220,7 +221,7 @@ func (s *Server) Corrections() []Correction {
 // ServeHTTP routes the AUFPV endpoints.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	if s.serveELRS(w, r) || s.serveRemote(w, r) || s.serveBrackets(w, r) || s.serveWatchLinks(w, r) {
+	if s.serveELRS(w, r) || s.serveRemote(w, r) || s.serveBrackets(w, r) || s.serveWatchLinks(w, r) || s.serveClubSite(w, r) {
 		return
 	}
 	switch {

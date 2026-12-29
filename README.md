@@ -13,6 +13,8 @@ The AUFPV plugin for [fpv-race-pits](https://fpv-race-pits.com), the FPV race-da
 - **Lap corrections and race control** from the AUFPV website, when you allow them.
 - **Goggles:** pilots' ELRS details and OSD layouts from AUFPV.
 - **AUFPV's OBS overlays** as stream scenes.
+- **Your club's look:** open one of your club's events and every screen wears the club's AUFPV colours, fonts and
+  logo, with nothing to set up. Each club gets its own look.
 
 Without this plugin, fpv-race-pits has nothing AUFPV in it. Add it in **Settings → Plugins → Browse plugins**; take it
 out the same way. Your events stay on the laptop either way.
@@ -55,6 +57,29 @@ the meeting's results yet (`unknown-meeting`). Neither is a connection problem. 
 as waiting, and doesn't hold anything else back or count as unsent work. It goes again after five minutes, or as
 soon as the meeting's results have gone up. Heats AUFPV didn't have yet are sent again once a results push carries
 them. Settings shows the state in one line under Sync (`GET /events/{eventId}/aufpv/watch-links` has the same).
+
+### Club looks
+
+Each club this laptop is connected to has a look on AUFPV: the colours, fonts and logo its website shows. The plugin
+reads it from the club's public website and sends it to fpv-race-pits (`PUT /api/v1/club-looks/{lookId}`, look id
+`aufpv-` and the club's host) with the ids of the events that belong to the club. fpv-race-pits turns it into an
+ordinary skin and puts it on while one of those events is open, live stream included, so two clubs on one laptop
+each get their own look. It's automatic: the club's events wear its look whatever skin the laptop wears. A change made
+on the laptop while a club's look is on stays with that club, nothing changes during a heat, and **Use each club's
+AUFPV look** on the app's Skins page turns it off.
+
+- **Where the look comes from.** AUFPV's theme answer (`GET /dronedash/v2/club-theme` on the club's address) when the
+  site has it. Otherwise the club's home page: whether it is light, dark or the visitor's choice, the club's colour
+  and font variables for light and dark pages, and the logos in its header (else the share picture). The web app
+  manifest's colours fill in when the page has none. No sign-in is needed: it's what anyone sees on the site.
+- **When.** When the plugin starts, when a club is connected or disconnected, when an event joins a club, and when an
+  event opens (read again if the last read is over half an hour old), plus every half hour. Never while a heat is on
+  the line or running. An unchanged look isn't sent again, and logos are downloaded again only when they move.
+- **Offline.** The last look read stays; only the events are sent. An fpv-race-pits without club looks (older than
+  2.0.0-beta.337) answers 404 and the plugin stops trying until it restarts.
+- **Disconnected clubs.** A club taken off the laptop has its look removed (`DELETE`); its events then wear the
+  laptop's own look.
+- No new permissions: it uses the `sync` API scope the plugin already has, and reads the same club websites.
 
 ## Build and test
 

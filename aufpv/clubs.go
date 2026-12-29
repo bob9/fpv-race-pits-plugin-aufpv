@@ -164,6 +164,17 @@ func (s *Service) bindEvent(ctx context.Context, ev core.ID, c Credential) {
 		return
 	}
 	_ = s.eventClubs.Put(ctx, ev.String(), ev.String(), eventClub{EventID: ev.String(), Club: clubIDOf(c.BaseURL), ClubName: c.ClubName})
+	s.kickLooks() // the event wears its club's look (clublooks.go)
+}
+
+// savedClubIDs is the saved clubs and the live one, as one string (to see a club come or go).
+func savedClubIDs(l linkState) string {
+	ids := make([]string, 0, len(l.Clubs)+1)
+	for _, c := range l.targets() {
+		ids = append(ids, clubIDOf(c.BaseURL))
+	}
+	sort.Strings(ids)
+	return strings.Join(ids, " ")
 }
 
 // bindIfFree ties an event to a club unless it already belongs to one.

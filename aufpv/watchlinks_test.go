@@ -37,6 +37,7 @@ type fakeHost struct {
 	watch      map[core.ID][]map[string]any // GET /clubsite/watch-links, by event
 	broadcasts map[core.ID][]map[string]any // GET /stream/broadcasts, by event
 	apiCalls   []string
+	looks      map[string]json.RawMessage // PUT /club-looks/{lookId} (clublooks_test.go); nil = an app without club looks
 }
 
 func newFakeHost() *fakeHost {
@@ -142,7 +143,7 @@ func (h *fakeHost) APIRaw(context.Context, string, string, string, []byte, any) 
 	return &frp.APIError{Status: 404}
 }
 
-func (h *fakeHost) API(_ context.Context, method, path string, _, out any) error {
+func (h *fakeHost) API(_ context.Context, method, path string, body, out any) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.apiCalls = append(h.apiCalls, method+" "+path)
@@ -161,6 +162,20 @@ func (h *fakeHost) API(_ context.Context, method, path string, _, out any) error
 		return answer(append([]map[string]any{}, h.watch[ev]...), out)
 	case method == "GET" && u.Path == "/stream/broadcasts":
 		return answer(map[string]any{"items": append([]map[string]any{}, h.broadcasts[ev]...)}, out)
+	case strings.HasPrefix(u.Path, "/club-looks/") && h.looks != nil:
+		id := strings.TrimPrefix(u.Path, "/club-looks/")
+		switch method {
+		case "PUT":
+			raw, _ := json.Marshal(body)
+			h.looks[id] = raw
+			return nil
+		case "DELETE":
+			if _, ok := h.looks[id]; !ok {
+				return &frp.APIError{Status: 404}
+			}
+			delete(h.looks, id)
+			return nil
+		}
 	}
 	return &frp.APIError{Status: 404}
 }

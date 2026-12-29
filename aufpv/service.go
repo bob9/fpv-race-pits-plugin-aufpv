@@ -326,6 +326,8 @@ type Service struct {
 	deckView      RelayView
 
 	goggles gogglesState // the goggle (ELRS) sync (elrssync.go)
+
+	looks looks // each club's look, sent to fpv-race-pits (clublooks.go)
 }
 
 // New builds the service (no background work until Start).
@@ -405,6 +407,9 @@ func (s *Service) update(ctx context.Context, fn func(st *linkState) error) (lin
 	}
 	linkChanged := before.linked() != cur.linked() || (cur.linked() && (before.Credential.Token != cur.Credential.Token || before.Credential.BaseURL != cur.Credential.BaseURL)) ||
 		before.Enabled != cur.Enabled
+	if linkChanged || savedClubIDs(before) != savedClubIDs(cur) {
+		defer s.kickLooks() // a club connected or disconnected: its look (clublooks.go)
+	}
 	if linkChanged {
 		close(s.linkGen)
 		s.linkGen = make(chan struct{})
@@ -1383,6 +1388,9 @@ func (s *Service) Observe(ctx context.Context, m bus.Message) {
 	if !watched(m.Topic) {
 		return
 	}
+	if m.Topic == "event.updated" && activated(m.Data) {
+		s.kickLooks() // the open event's club look, read again when it is old (clublooks.go)
+	}
 	st, err := s.load(ctx)
 	if err != nil || !st.linked() || !st.Enabled {
 		return
@@ -1552,6 +1560,7 @@ func (s *Service) Start(ctx context.Context) {
 	go s.settleClubs(ctx)
 	go s.clipLoop(ctx)
 	go s.membersLoop(ctx)
+	go s.clubLooksLoop(ctx) // each club's look for its events (clublooks.go)
 	s.scheduleHeartbeat()
 	s.poke() // catch up on anything queued before a restart
 }

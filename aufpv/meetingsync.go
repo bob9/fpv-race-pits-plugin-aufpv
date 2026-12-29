@@ -1383,7 +1383,8 @@ func (s *Service) buildLocalDoc(ctx context.Context, l meetingLink) (SetupDoc, e
 			f.PilotsPerHeat = m.HeatSize
 		}
 		f.Laps, f.WindowMs = 0, 0
-		if m.TargetLaps != nil {
+		// No lap target (a time trial on the clock is -1 here) is 0 laps on the club platform, as it always was.
+		if m.TargetLaps != nil && *m.TargetLaps > 0 {
 			f.Laps = *m.TargetLaps
 		}
 		if m.TimeLimitMs != nil {
